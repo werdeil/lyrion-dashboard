@@ -57,6 +57,26 @@ class FoldNameTest(unittest.TestCase):
         self.assertNotEqual(L._fold_name("The Beatles"), L._fold_name("The Beach Boys"))
 
 
+class ArtistsMatchTest(unittest.TestCase):
+    def test_surnames_match_the_full_names_one_by_one(self):
+        for got in ("Carole Fredericks/Jean-Jacques Goldman/Michael Jones",
+                    "Carole Fredericks, Jean-Jacques Goldman, Michael Jones"):
+            self.assertTrue(L._artists_match("Fredericks, Goldman, Jones", got), got)
+        self.assertTrue(L._artists_match("Carole Fredericks", "Fredericks"))
+        self.assertTrue(L._artists_match("Beyoncé", "Beyonce & Jay-Z"))
+
+    def test_every_name_needs_its_own_match(self):
+        self.assertFalse(L._artists_match("Fredericks, Goldman, Jones", "Carole Fredericks/Michael Jones"))
+        self.assertFalse(L._artists_match("Jones, Jones", "Michael Jones"))
+        self.assertFalse(L._artists_match("Goldman", "Jean-Jacques Goldmann"))
+        self.assertFalse(L._artists_match("Muse", None))
+
+    def test_a_full_match_needs_the_title_too(self):
+        meta = {"artist": "Carole Fredericks/Jean-Jacques Goldman/Michael Jones", "title": "Peurs", "duration": 239}
+        self.assertTrue(L._matches_request(meta, "Fredericks, Goldman, Jones", "Peurs", "239.4"))
+        self.assertFalse(L._matches_request(meta, "Fredericks, Goldman, Jones", "Tu manques", "239"))
+
+
 class MatchesRequestTest(unittest.TestCase):
     def _meta(self, **kw):
         base = {"artist": "Muse", "title": "Space Debris", "album": None, "duration": 247}

@@ -562,14 +562,15 @@ def _netease_pick(songs, artist, title, duration):
     """Return (id, meta) of the search hit that is this recording, nearest in length, or None.
 
     The search is free-text and always answers with its nearest songs, so each
-    hit must pass _matches_request against one of its credited artists.
+    hit must pass _matches_request against one of its credited artists, or all of them together.
     """
     matches = []
     for song in songs:
         if not isinstance(song, dict) or not song.get("id"):
             continue
         meta = _netease_song_meta(song)
-        if any(_matches_request(dict(meta, artist=a), artist, title, duration) for a in meta["artists"]):
+        names = meta["artists"] + ([" / ".join(meta["artists"])] if len(meta["artists"]) > 1 else [])
+        if any(_matches_request(dict(meta, artist=a), artist, title, duration) for a in names):
             matches.append(dict(meta, id=song["id"]))
     if not matches:
         return None
@@ -751,6 +752,8 @@ def _enabled_providers():
 _PAREN_RE = re.compile(r"[\(\[\{].*?[\)\]\}]")
 _FEAT_RE = re.compile(r"\b(feat|ft|featuring)\b.*", re.IGNORECASE)
 _NONALNUM_RE = re.compile(r"[\W_]+")
+# How a credit holding several artists separates them, in a library tag as in a catalogue.
+_CREDIT_SPLIT_RE = re.compile(r"\s*(?:[/,;&]|\b(?:feat|ft|featuring)\b\.?)\s*", re.IGNORECASE)
 # A library and a catalogue routinely disagree on a leading article and the
 # plural it carries ("Les Fatals Picards" tagged as "Fatal Picards").
 _ARTICLE_RE = re.compile(r"^(?:the|an?|le|la|les|l|un|une|des|el|los|las|il|der|die|das)\b['\s]+", re.IGNORECASE)
@@ -779,10 +782,30 @@ def _fold_name(text):
     return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words)
 
 
+def _same_person(asked, got):
+    shorter, longer = sorted((asked.split(), got.split()), key=len)
+    return bool(shorter) and longer[-len(shorter):] == shorter
+
+
+def _artists_match(asked, got):
+    """True when the credit `got` names everyone `asked` names: equal once folded, or each name of
+    `asked` (cut on / , ; & feat.) matching a different name of `got` in full or by surname alone."""
+    if _fold_name(asked) == _fold_name(got):
+        return True
+    wanted = [n for n in map(_fold_name, _CREDIT_SPLIT_RE.split(asked or "")) if n]
+    offered = [n for n in map(_fold_name, _CREDIT_SPLIT_RE.split(got or "")) if n]
+    for name in wanted:
+        same = next((o for o in offered if _same_person(name, o)), None)
+        if same is None:
+            return False
+        offered.remove(same)
+    return bool(wanted)
+
+
 def _matches_request(meta, artist, title, duration):
     """True if a provider's matched candidate lines up with the requested track.
 
-    Title and artist must be equal once folded (see _fold_name). When both
+    Titles must be equal once folded (see _fold_name), artists match (see _artists_match). When both
     durations are known they must fall within VERIFY_DURATION_TOLERANCE seconds;
     a candidate with no duration (e.g. Genius) is accepted on title and artist.
     """
@@ -790,7 +813,7 @@ def _matches_request(meta, artist, title, duration):
         return False
     if _fold_name(meta.get("title")) != _fold_name(title):
         return False
-    if _fold_name(meta.get("artist")) != _fold_name(artist):
+    if not _artists_match(artist, meta.get("artist")):
         return False
     return _duration_close(meta, _float_duration(duration))
 

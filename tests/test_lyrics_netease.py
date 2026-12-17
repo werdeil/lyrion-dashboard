@@ -75,6 +75,12 @@ class NeteaseTest(unittest.TestCase):
         found, _ = self._fetch([_song(5, "Space Debris", ["Someone", "Muse"], 247000)], "[00:01.00]la")
         self.assertEqual(found["synced"], "[00:01.00]la")
 
+    def test_all_credited_artists_together_match(self):
+        trio = ["Carole Fredericks", "Jean-Jacques Goldman", "Michael Jones"]
+        found, _ = self._fetch([_song(5, "Peurs", trio, 239000)], "[00:01.00]la",
+                               artist="Fredericks, Goldman, Jones", title="Peurs", duration="239")
+        self.assertEqual(found["synced"], "[00:01.00]la")
+
     def test_no_lyrics_collected(self):
         with patch.object(L.requests, "get", side_effect=[
             FakeResponse({"result": {"songs": [_song(7, "Space Debris", ["Muse"], 247000)]}, "code": 200}),
