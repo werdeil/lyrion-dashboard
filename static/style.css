@@ -252,6 +252,16 @@ hr {
     border-bottom-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
 }
 
+.track-stats.collapsed .track-stats-body {
+    padding-bottom: 8px;
+}
+
+.track-stats.collapsed .stat-group-title {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom-color: transparent;
+}
+
 .track-stats-state {
     display: inline-flex;
     color: var(--accent-color);
