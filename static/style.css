@@ -220,18 +220,20 @@ hr {
 .track-stats {
     display: grid;
     grid-template-rows: 1fr;
-    transition: grid-template-rows 0.3s ease, opacity 0.3s ease, margin-bottom 0.3s ease;
+    margin: 10px 0 12px;
+    transition: grid-template-rows 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
 }
 
 .track-stats[hidden],
-.track-stats .stat-row[hidden] {
+.track-stats .stat-row[hidden],
+.stat-group.collapsed .track-stats {
     display: none;
 }
 
 .track-stats.is-gone {
     grid-template-rows: 0fr;
     opacity: 0;
-    margin-bottom: 0;
+    margin: 0;
 }
 
 .track-stats-body {
@@ -248,18 +250,24 @@ hr {
     padding-bottom: 0;
 }
 
-.track-stats-body .stat-group-title {
-    border-bottom-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
+.track-stats-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
-.track-stats.collapsed .track-stats-body {
-    padding-bottom: 8px;
-}
-
-.track-stats.collapsed .stat-group-title {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom-color: transparent;
+.track-stats-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .track-stats-state {
