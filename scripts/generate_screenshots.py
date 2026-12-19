@@ -39,6 +39,7 @@ import math
 import os
 import sys
 import threading
+import time
 from datetime import date, timedelta
 from types import MappingProxyType
 from typing import Mapping, NamedTuple
@@ -128,6 +129,19 @@ FAKE_STATS["velocity_30d"] = sum(
 )
 
 
+DAY = 86400
+
+
+def _track_stats(playcount, skipcount, last_days, added_days):
+    """The playing track's figures, dated back from now as the page ages them."""
+    now = int(time.time())
+    return {
+        "playcount": playcount, "skipcount": skipcount, "now": now,
+        "lastplayed": now - last_days * DAY if last_days is not None else None,
+        "added": now - added_days * DAY,
+    }
+
+
 def _lrc(start, gap, lines, hold_after=None):
     """Build LRC text: one timestamped line every `gap` seconds, blank strings
     becoming untimed separators. `hold_after` marks the line meant to be
@@ -158,6 +172,7 @@ TRACKS = {
             "player_name": "Salon", "player_id": "aa:bb:cc:dd:ee:01",
             "volume": 42, "muted": False,
         },
+        "track_stats": _track_stats(13, 1, 9, 4 * 365),
         "lyrics": _lrc(9, 5.5, [
             "On y va, on y va, tous les deux",
             "Horizon bleu, horizon bleu",
@@ -186,6 +201,7 @@ TRACKS = {
             "player_name": "Chambre", "player_id": "aa:bb:cc:dd:ee:02",
             "volume": 65, "muted": False,
         },
+        "track_stats": _track_stats(1, 0, 210, 2 * 365),
         # No library lyrics: the auto web search (mocked below) finds the
         # synced version, so this capture shows a web source (LRCLIB).
         "lyrics": None,
@@ -215,6 +231,7 @@ TRACKS = {
             "player_name": "Cuisine", "player_id": "aa:bb:cc:dd:ee:03",
             "volume": 30, "muted": False,
         },
+        "track_stats": _track_stats(4, 0, 32, 600),
         "lyrics": _lrc(8, 5, [
             "Un feu qui dort sous la cendre grise",
             "On souffle doucement sur les braises",
@@ -340,6 +357,9 @@ COVER_PNGS = {}    # coverid -> PNG bytes, filled once Chromium is up
 np_routes.get_active_now_playing = lambda selected_id=None: dict(SCENARIO["now"])
 np_routes.get_track_lyrics = lambda track_id: SCENARIO.get("lyrics")
 np_routes.get_stats = lambda: FAKE_STATS
+np_routes.get_track_stats = lambda track_id: (
+    dict(SCENARIO["track_stats"], track_id=track_id) if SCENARIO.get("track_stats") else None
+)
 np_routes.fetch_cover = lambda coverid, size=None: (COVER_PNGS[coverid], "image/png")
 # Recently played covers feed the pile under the cover on the desktop shots.
 np_routes.get_recent_album_covers = lambda limit=16: [
@@ -413,6 +433,15 @@ MOSAIC_SHOWN_JS = """
 }
 """
 
+# The playing track's group unfolded, past its 300ms transition.
+TRACK_STATS_SHOWN_JS = """
+() => {
+    const box = document.getElementById('track-stats');
+    return !box.hidden && !box.classList.contains('is-gone')
+        && document.getAnimations().every(a => !box.contains(a.effect && a.effect.target));
+}
+"""
+
 PLAYING_JS = "() => !document.getElementById('now-playing').classList.contains('is-empty')"
 OPEN_ZOOM_JS = "() => document.getElementById('np-cover-button').click()"
 
@@ -465,6 +494,8 @@ def capture(browser, base_url, shot):
     page.goto(base_url)
     page.wait_for_function(shot.ready)
     page.wait_for_function(MOSAIC_SHOWN_JS)
+    if SCENARIO.get("track_stats"):
+        page.wait_for_function(TRACK_STATS_SHOWN_JS)
     # Past the lyrics scroll settling and the pile's 300ms debounced re-render.
     page.wait_for_timeout(400)
     # The pile renders only in the wide desktop layout (CSS min-width 1081px,

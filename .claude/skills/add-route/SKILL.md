@@ -15,7 +15,7 @@ This app layers strictly: **routes** parse the request and shape the response, *
 
 ## Where things go
 
-- `routes/nowplaying.py` — the dashboard and its JSON endpoints (`/`, `/now-playing.json`, `/cover/...`, `/stats.json`, `/lyrics.json`, ...). Registered as `nowplaying_bp`.
+- `routes/nowplaying.py` — the dashboard and its JSON endpoints (`/`, `/now-playing.json`, `/cover/...`, `/stats.json`, `/track-stats.json`, `/lyrics.json`, ...). Registered as `nowplaying_bp`.
 - `routes/custom.py` — the `/files/` static server. Registered as `custom_bp`.
 - Blueprints are created in the route module and registered in `app.py`'s `create_app()`. A brand-new blueprint must be both created **and** `register_blueprint`-ed there; adding a route to an existing blueprint needs no `app.py` change.
 

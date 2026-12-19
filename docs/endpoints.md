@@ -13,6 +13,7 @@
 | GET | `/cover/remote.jpg` | Proxies the artwork of the currently playing remote/streaming track |
 | GET | `/mosaic-covers.json` | Album cover ids for the empty-state mosaic, recently played first (JSON) |
 | GET | `/recent-covers.json` | Recently played album cover ids, newest first (JSON) |
+| GET | `/track-stats.json?track_id={id}` | Play count, skips, last played and date added of a library track, with the server's clock (JSON); 404 for a track that is not a local file |
 | GET | `/lyrics.json` | Fetches lyrics from the web for a track, on demand |
 | GET | `/files/{path}` | Serves a file from the custom data directory |
 
