@@ -172,6 +172,32 @@
                 {% endif %}
             </div>
 
+            {# The playing track's figures, filled by nowplaying.js from /track-stats.json;
+               hidden whenever the card has nothing to show. #}
+            <div class="stat-group track-stats is-gone" id="track-stats" hidden>
+                <div class="track-stats-body">
+                    <div class="stat-group-title">
+                        <span class="stat-group-title-label">
+                            <span class="track-stats-state">{{ icons.play_icon(16) }}{{ icons.pause_icon(16) }}</span>
+                            {{ t.this_track }}
+                        </span>
+                        <span class="stat-group-total" id="track-stats-plays" title="{{ t.track_plays }}"></span>
+                    </div>
+                    <div class="stat-row" id="track-stats-last-row" hidden>
+                        <span class="stat-label">{{ t.track_last_played }}</span>
+                        <span id="track-stats-last"></span>
+                    </div>
+                    <div class="stat-row" id="track-stats-skips-row" hidden>
+                        <span class="stat-label">{{ t.total_skips }}</span>
+                        <span id="track-stats-skips"></span>
+                    </div>
+                    <div class="stat-row" id="track-stats-added-row" hidden>
+                        <span class="stat-label">{{ t.track_added }}</span>
+                        <span id="track-stats-added"></span>
+                    </div>
+                </div>
+            </div>
+
             <div class="stat-group">
                 <div class="stat-group-title">
                     <span class="stat-group-title-label">{{ icons.tracks_icon(16) }} {{ t.tracks }}</span>
