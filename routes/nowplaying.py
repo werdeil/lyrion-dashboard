@@ -6,6 +6,7 @@ from flask import Blueprint, render_template, current_app, jsonify, request, Res
 from services.lyrion import get_active_now_playing, fetch_cover, fetch_remote_cover
 from services.database import (
     get_track_lyrics,
+    get_track_stats,
     get_stats,
     get_random_cover_ids,
     get_recent_album_covers,
@@ -25,6 +26,8 @@ COVERID_RE = re.compile(r"-?[0-9a-fA-F]+")
 # Player ids are MAC addresses (or IPs); only matched against ids Lyrion
 # reported, never sent upstream, but keep junk out anyway.
 PLAYER_ID_RE = re.compile(r"[0-9A-Fa-f:.\-]{1,64}")
+
+TRACK_ID_RE = re.compile(r"-?[0-9]{1,18}")
 
 # Fuses for the outbound lyrics searches: a per-IP rate limit, and a per-track
 # cooldown on refresh=1 that only has to absorb a double-click.
@@ -136,6 +139,19 @@ def recent_covers_json():
 @nowplaying_bp.route("/stats.json")
 def stats_json():
     return jsonify(get_stats())
+
+
+@nowplaying_bp.route("/track-stats.json")
+def track_stats_json():
+    """Play figures of the library track ?track_id={id}; 404 for junk or a track
+    that is not a local file in the library."""
+    track_id = request.args.get("track_id", "")
+    if not TRACK_ID_RE.fullmatch(track_id):
+        abort(404)
+    stats = get_track_stats(int(track_id))
+    if stats is None:
+        abort(404)
+    return jsonify(stats)
 
 
 @nowplaying_bp.route("/lyrics.json")

@@ -217,6 +217,86 @@ hr {
     display: none;
 }
 
+.track-stats {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin: 10px 0 12px;
+    transition: grid-template-rows 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+}
+
+.track-stats[hidden],
+.track-stats .stat-row[hidden],
+.stat-group.collapsed .track-stats {
+    display: none;
+}
+
+.track-stats.is-gone {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin: 0;
+}
+
+.track-stats-body {
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px 10px 6px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+    transition: padding 0.3s ease;
+}
+
+.track-stats.is-gone .track-stats-body {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.track-stats-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.track-stats-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.track-stats-state {
+    display: inline-flex;
+    color: var(--accent-color);
+}
+
+.track-stats-state svg + svg,
+.track-stats.is-paused .track-stats-state svg:first-child {
+    display: none;
+}
+
+.track-stats.is-paused .track-stats-state svg + svg {
+    display: block;
+}
+
+.track-stats.is-paused .track-stats-state {
+    color: var(--text-muted);
+}
+
+.track-stats.is-paused .stat-group-total {
+    opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .track-stats,
+    .track-stats-body {
+        transition: none;
+    }
+}
+
 .stat-level-1 { --level-color: var(--accent-color); }
 .stat-level-2 { --level-color: color-mix(in srgb, var(--accent-color) 70%, transparent); }
 .stat-level-3 { --level-color: color-mix(in srgb, var(--accent-color) 40%, transparent); }

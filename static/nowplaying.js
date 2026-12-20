@@ -1528,6 +1528,7 @@ function render(data) {
         recentCovers = null;
         recentKey = null;
         if (el.recent) { el.recent.hidden = true; }
+        showTrackStatsFor(null);
         el.player.textContent = '';
         if (el.playerSwitch) { el.playerSwitch.hidden = true; el.playerSwitch.textContent = ''; }
         lastSwitchKey = null;
@@ -1548,6 +1549,7 @@ function render(data) {
 
     nowPlaying.classList.remove('is-empty');
     nowPlaying.classList.toggle('is-paused', !!data.paused);
+    trackStats.box.classList.toggle('is-paused', !!data.paused);
     mosaicLoaded = false;
     stopMosaic();
     // A page opened mid-track still needs the covers behind the card.
@@ -1587,6 +1589,7 @@ function render(data) {
             ? '/cover/remote.jpg?t=' + encodeURIComponent(trackKey)
             : '/cover/' + (data.coverid || 0) + '.jpg?size=' + COVER_SIZE;
         loadRecent();
+        showTrackStatsFor(data.track_id);
         syncCoverZoom();
         versions = data.lyrics ? [{ text: data.lyrics, source: 'library' }] : [];
         versionIdx = data.lyrics ? 0 : -1;
@@ -2280,6 +2283,114 @@ function pollStats() {
         .then(function(r) { return r.json(); })
         .then(renderStats)
         .catch(function() {});
+    loadTrackStats();
+}
+
+var trackStats = {
+    box: document.getElementById('track-stats'),
+    plays: document.getElementById('track-stats-plays'),
+    lastRow: document.getElementById('track-stats-last-row'),
+    last: document.getElementById('track-stats-last'),
+    skipsRow: document.getElementById('track-stats-skips-row'),
+    skips: document.getElementById('track-stats-skips'),
+    addedRow: document.getElementById('track-stats-added-row'),
+    added: document.getElementById('track-stats-added'),
+};
+// Must match the .track-stats transitions in style.css.
+var TRACK_STATS_FOLD_MS = 300;
+var trackStatsId = null;
+var trackStatsSeq = 0;
+var trackStatsFold = null;
+
+// The group stays up across a track change and only folds once a track has no figures.
+function showTrackStatsFor(trackId) {
+    trackStatsId = trackId === undefined ? null : trackId;
+    if (trackStatsId === null) {
+        trackStatsSeq++;
+        foldTrackStats();
+        return;
+    }
+    loadTrackStats();
+}
+
+function loadTrackStats() {
+    if (trackStatsId === null) { return; }
+    var seq = ++trackStatsSeq;
+    fetch('/track-stats.json?track_id=' + encodeURIComponent(trackStatsId), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+            if (seq !== trackStatsSeq) { return; }
+            if (data) { renderTrackStats(data); } else { foldTrackStats(); }
+        })
+        .catch(function() {});
+}
+
+function renderTrackStats(data) {
+    trackStats.plays.textContent = data.playcount;
+    setTimeAgo(trackStats.lastRow, trackStats.last, data.lastplayed, data.now);
+    trackStats.skipsRow.hidden = !(data.skipcount > 0);
+    trackStats.skips.textContent = data.skipcount;
+    setTimeAgo(trackStats.addedRow, trackStats.added, data.added, data.now);
+    unfoldTrackStats();
+}
+
+function setTimeAgo(row, cell, at, now) {
+    row.hidden = !at;
+    cell.textContent = at ? timeAgo(now - at) : '';
+    cell.title = at ? new Date(at * 1000).toLocaleString(PAGE_LANG) : '';
+    var date = at ? pinDate(at, now - at) : '';
+    if (date) {
+        // Text nodes, never innerHTML, as renderStats builds its own (…) figures.
+        var small = document.createElement('small');
+        small.textContent = '(' + date + ')';
+        cell.append(' ', small);
+    }
+}
+
+var PAGE_LANG = document.documentElement.lang || undefined;
+var RELATIVE_TIME = new Intl.RelativeTimeFormat(PAGE_LANG, { numeric: 'always' });
+var TIME_UNITS = [['year', 31557600], ['month', 2629800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+// The date beside an age, as precise as the age is short: the time, the day, then the month.
+var PIN_FORMATS = [
+    [86400, new Intl.DateTimeFormat(PAGE_LANG, { timeStyle: 'short' })],
+    [2629800, new Intl.DateTimeFormat(PAGE_LANG, { day: 'numeric', month: 'short' })],
+    [Infinity, new Intl.DateTimeFormat(PAGE_LANG, { month: 'short', year: 'numeric' })],
+];
+
+function timeAgo(seconds) {
+    for (var i = 0; i < TIME_UNITS.length; i++) {
+        if (seconds >= TIME_UNITS[i][1]) {
+            return RELATIVE_TIME.format(-Math.round(seconds / TIME_UNITS[i][1]), TIME_UNITS[i][0]);
+        }
+    }
+    return I18N.just_now;
+}
+
+function pinDate(at, seconds) {
+    if (seconds < 60) { return ''; }
+    for (var i = 0; i < PIN_FORMATS.length; i++) {
+        if (seconds < PIN_FORMATS[i][0]) { return PIN_FORMATS[i][1].format(new Date(at * 1000)); }
+    }
+    return '';
+}
+
+function unfoldTrackStats() {
+    var box = trackStats.box;
+    clearTimeout(trackStatsFold);
+    if (!box.classList.contains('is-gone')) { return; }
+    box.hidden = false;
+    // Laid out folded first, or the unfold has no starting point to transition from.
+    box.getBoundingClientRect();
+    box.classList.remove('is-gone');
+}
+
+function foldTrackStats() {
+    var box = trackStats.box;
+    if (box.classList.contains('is-gone')) { return; }
+    box.classList.add('is-gone');
+    clearTimeout(trackStatsFold);
+    trackStatsFold = setTimeout(function() { box.hidden = true; },
+        prefersReducedMotion() ? 0 : TRACK_STATS_FOLD_MS);
 }
 
 // A backgrounded page has its timers throttled and any in-flight poll may
@@ -2288,6 +2399,7 @@ function catchUp() {
     if (document.visibilityState === 'hidden') { stopMosaic(); return; }
     startMosaic();
     restartPoll();
+    loadTrackStats();
 }
 document.addEventListener('visibilitychange', catchUp);
 window.addEventListener('focus', catchUp);

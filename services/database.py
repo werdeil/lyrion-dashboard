@@ -57,6 +57,39 @@ def get_track_lyrics(track_id):
     return None
 
 
+def get_track_stats(track_id):
+    """Play figures of one library track, or None when it is not a local file in the library.
+
+    Returns {track_id, playcount, skipcount, lastplayed, added, now}: counts from
+    `play_counts` (skipcount 0 without the plugin), unix seconds or None for the
+    dates, and `now` from the server's clock so the page ages them consistently.
+    """
+    with get_db_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT COALESCE(apc.playcount, 0) AS playcount,
+                   COALESCE(apc.skipcount, 0) AS skipcount,
+                   apc.lastplayed,
+                   COALESCE(tp.added, t.added_time) AS added
+            FROM tracks t
+            LEFT JOIN play_counts apc ON apc.urlmd5 = t.urlmd5
+            LEFT JOIN persist.tracks_persistent tp ON tp.urlmd5 = t.urlmd5
+            WHERE t.id = ? AND t.audio = 1 AND t.url LIKE 'file:%'
+            """,
+            (track_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return {
+        "track_id": track_id,
+        "playcount": row["playcount"],
+        "skipcount": row["skipcount"],
+        "lastplayed": row["lastplayed"] if row["playcount"] else None,
+        "added": row["added"] or None,
+        "now": int(time.time()),
+    }
+
+
 def get_random_cover_ids(limit=24):
     """Cover ids of random albums that have artwork, for the empty-state mosaic.
 

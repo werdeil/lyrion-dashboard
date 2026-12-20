@@ -52,6 +52,10 @@ The plugin also keeps a play-by-play history, on by default, in a file of its ow
 
 On the fallback two things degrade, and the code says so where it matters: skips do not exist at all, and `lastplayed` is bumped on a skip too, so `get_recent_album_covers` can surface an album that was only skipped past. `_compute_stats` reports which source it used as **`apc_available`** — the plugin's table *and* not overridden — and the template drops the "Skips" row when it is false.
 
+## One track's figures
+
+`get_track_stats(track_id)` reads the playing track for `/track-stats.json`: `playcount`, `skipcount` and `lastplayed` through `play_counts`, and the date added as `COALESCE(persist.tracks_persistent.added, tracks.added_time)` — Lyrion's persistent date survives a rescan, the library's does not. Only a local file counts (`audio = 1 AND url LIKE 'file:%'`); anything else returns `None`, which the route turns into a 404 and the page into a hidden group. `lastplayed` is `None` for a track never played, since Lyrion's own counter bumps it on a skip. `now` is the server's clock, so the page ages both dates against the same one. It is a single indexed lookup, uncached, asked for on each track change and every stats poll.
+
 ## The stats cache (single-flight)
 
 `get_stats()` returns library statistics cached for `STATS_TTL` (60s) behind `_stats_lock`. The lock makes the recompute **single-flight**: when the cache expires, simultaneous clients wait for one computation instead of each firing their own set of full-library aggregations. It returns a **copy** so callers can't mutate the cached dict. Keep both properties if you touch it — the stats are four full-library scans and the page polls them from every open client.

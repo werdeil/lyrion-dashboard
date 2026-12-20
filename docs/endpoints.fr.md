@@ -13,6 +13,7 @@
 | GET | `/cover/remote.jpg` | Relaie la pochette de la piste distante/streamée en cours de lecture |
 | GET | `/mosaic-covers.json` | Ids de pochettes pour la mosaïque de l'état vide, les plus récemment écoutés d'abord (JSON) |
 | GET | `/recent-covers.json` | Ids de pochettes des albums récemment écoutés, du plus récent au plus ancien (JSON) |
+| GET | `/track-stats.json?track_id={id}` | Nombre de lectures, sauts, dernière écoute et date d'ajout d'un morceau de la bibliothèque, avec l'horloge du serveur (JSON) ; 404 pour un morceau qui n'est pas un fichier local |
 | GET | `/lyrics.json` | Récupère les paroles d'une piste sur le web, à la demande |
 | GET | `/files/{path}` | Sert un fichier depuis le répertoire custom data |
 
