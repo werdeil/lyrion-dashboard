@@ -56,6 +56,10 @@ CI is `.github/workflows/android.yml`: on every push touching `android/**` it ru
 
 `ServerDiscovery` finds the Lyrion server via **UDP broadcast on port 3483** (the standard LMS discovery protocol) and suggests `http://<host>:1111` (assumes the dashboard runs on the same host). Caveat baked into the UX: discovery can't cross a VPN tunnel, so the settings screen lets the user enter the URL manually. Cleartext HTTP is allowed (LAN-only app).
 
+## Dashboard-only URL
+
+`DashboardProbe` recognizes the dashboard by its `/health` JSON body carrying `"status": "ok"` and `"app": "lyrion-dashboard"` (asserted in `tests/test_health.py`), so that field is a contract with the app: a dashboard older than the field is refused like any other site, and renaming it breaks every installed app. The settings screen saves a URL — typed or discovered — only once the probe passes, and `MainActivity` probes again before every load, which also catches a URL saved by an older version; a non-dashboard URL shows `error_not_dashboard` instead of the page. An unreachable server is refused too: nothing can be confirmed.
+
 ## Strings / i18n
 
 App strings are bilingual like the web app: `res/values/strings.xml` (EN) and `res/values-fr/strings.xml` (FR) must carry the same keys. Store-listing texts live under `fastlane/metadata/android/{en-US,fr-FR}/`. Add a new string to both locales — never one only. The same tree holds `images/icon.png`, the 512x512 render of `static/favicon.svg` that F-Droid shows on the app page: its indexer cannot render the adaptive-icon XML, so without that bitmap the listing has no icon. `full_description.txt` is never hard-wrapped — F-Droid clients keep every newline, so a paragraph wrapped at 70 columns renders ragged; one paragraph (and one bullet) is one line, however long.

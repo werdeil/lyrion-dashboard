@@ -13,8 +13,10 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
+import java.util.concurrent.Executors
 
 /**
  * Full screen WebView wrapping the Lyrion Dashboard app, following
@@ -25,6 +27,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var errorView: View
+    private lateinit var errorMessage: TextView
+    private val probeExecutor = Executors.newSingleThreadExecutor()
     private var loadedUrl: String? = null
     private var mainFrameFailed = false
 
@@ -36,6 +40,7 @@ class MainActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webview)
         errorView = findViewById(R.id.error_view)
+        errorMessage = findViewById(R.id.error_message)
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -61,11 +66,14 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                if (url == BLANK_URL) {
+                    return
+                }
                 mainFrameFailed = false
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
-                if (!mainFrameFailed) {
+                if (url != BLANK_URL && !mainFrameFailed) {
                     showWebView()
                 }
             }
@@ -77,7 +85,7 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (request?.isForMainFrame == true) {
                     mainFrameFailed = true
-                    showError()
+                    showError(R.string.error_cannot_connect)
                 }
             }
         }
@@ -102,9 +110,13 @@ class MainActivity : AppCompatActivity() {
             openSettings()
         } else if (pendingReload || url != loadedUrl || mainFrameFailed) {
             pendingReload = false
-            loadedUrl = url
-            webView.loadUrl(url)
+            loadDashboard(url)
         }
+    }
+
+    override fun onDestroy() {
+        probeExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     override fun onPause() {
@@ -119,7 +131,31 @@ class MainActivity : AppCompatActivity() {
         if (raw.isEmpty()) {
             return null
         }
-        return if (raw.contains("://")) raw else "http://$raw"
+        return DashboardProbe.normalize(raw)
+    }
+
+    /** Loads [url] only once its /health shows it is a Lyrion Dashboard. */
+    private fun loadDashboard(url: String) {
+        loadedUrl = url
+        probeExecutor.execute {
+            val result = DashboardProbe.check(url)
+            runOnUiThread {
+                if (isDestroyed || url != loadedUrl) {
+                    return@runOnUiThread
+                }
+                when (result) {
+                    DashboardProbe.Result.DASHBOARD -> webView.loadUrl(url)
+                    DashboardProbe.Result.NOT_DASHBOARD -> blockLoad(R.string.error_not_dashboard)
+                    DashboardProbe.Result.UNREACHABLE -> blockLoad(R.string.error_cannot_connect)
+                }
+            }
+        }
+    }
+
+    private fun blockLoad(messageRes: Int) {
+        mainFrameFailed = true
+        webView.loadUrl(BLANK_URL)
+        showError(messageRes)
     }
 
     private fun applyKeepScreenOn() {
@@ -137,8 +173,7 @@ class MainActivity : AppCompatActivity() {
             openSettings()
             return
         }
-        loadedUrl = url
-        webView.loadUrl(url)
+        loadDashboard(url)
     }
 
     private fun showWebView() {
@@ -146,7 +181,8 @@ class MainActivity : AppCompatActivity() {
         webView.visibility = View.VISIBLE
     }
 
-    private fun showError() {
+    private fun showError(messageRes: Int) {
+        errorMessage.setText(messageRes)
         webView.visibility = View.GONE
         errorView.visibility = View.VISIBLE
     }
@@ -213,6 +249,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val PREF_SERVER_URL = "server_url"
         const val PREF_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val BLANK_URL = "about:blank"
 
         /** Set by the settings screen's reload action to force a page reload. */
         var pendingReload = false

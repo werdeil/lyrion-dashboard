@@ -46,6 +46,16 @@ class SettingsActivity : AppCompatActivity() {
                     editText.inputType = InputType.TYPE_TEXT_VARIATION_URI
                     editText.hint = getString(R.string.pref_server_url_hint)
                 }
+                // Saved by verifyAndSave once the probe passes; setText skips this listener.
+                setOnPreferenceChangeListener { _, newValue ->
+                    val raw = (newValue as String).trim()
+                    if (raw.isEmpty()) {
+                        true
+                    } else {
+                        verifyAndSave(raw, onSaved = null, onNotDashboard = R.string.error_not_dashboard)
+                        false
+                    }
+                }
             }
 
             findPreference<Preference>(PREF_DISCOVER)?.setOnPreferenceClickListener {
@@ -110,14 +120,53 @@ class SettingsActivity : AppCompatActivity() {
                 .setTitle(R.string.discover_choose_server)
                 .setItems(labels) { _, which ->
                     val url = "http://${servers[which].host}:$DEFAULT_APP_PORT"
-                    findPreference<EditTextPreference>(MainActivity.PREF_SERVER_URL)?.text = url
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.discover_url_set, url),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    verifyAndSave(
+                        url,
+                        onSaved = getString(R.string.discover_url_set, url),
+                        onNotDashboard = R.string.discover_no_dashboard
+                    )
                 }
                 .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        /**
+         * Stores [raw] as the server URL only if a Lyrion Dashboard answers
+         * there; otherwise explains why in a dialog and keeps the old value.
+         */
+        private fun verifyAndSave(raw: String, onSaved: String?, onNotDashboard: Int) {
+            val url = DashboardProbe.normalize(raw)
+            val progress = AlertDialog.Builder(requireContext())
+                .setMessage(R.string.check_in_progress)
+                .setCancelable(false)
+                .show()
+
+            executor.execute {
+                val result = DashboardProbe.check(url)
+                activity?.runOnUiThread {
+                    if (!isAdded) {
+                        return@runOnUiThread
+                    }
+                    progress.dismiss()
+                    when (result) {
+                        DashboardProbe.Result.DASHBOARD -> {
+                            findPreference<EditTextPreference>(MainActivity.PREF_SERVER_URL)?.text = raw
+                            onSaved?.let {
+                                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        DashboardProbe.Result.NOT_DASHBOARD -> showRefusal(onNotDashboard)
+                        DashboardProbe.Result.UNREACHABLE -> showRefusal(R.string.error_cannot_connect)
+                    }
+                }
+            }
+        }
+
+        private fun showRefusal(messageRes: Int) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.check_refused_title)
+                .setMessage(messageRes)
+                .setPositiveButton(android.R.string.ok, null)
                 .show()
         }
 

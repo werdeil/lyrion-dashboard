@@ -13,7 +13,7 @@ Or install the signed APK attached to a [GitHub release](https://github.com/werd
 ## Features
 
 - Full screen WebView loading the dashboard
-- Settings screen (server URL, keep screen on)
+- Settings screen (server URL, keep screen on); a URL is saved, and loaded, only if `/health` identifies Lyrion Dashboard (`"app": "lyrion-dashboard"`, so the dashboard must be at least as recent as the app), so the Lyrion server itself (port 9000) or any other site is refused
 - Automatic discovery of the Lyrion Music Server on the local network (UDP broadcast on port 3483, the standard LMS discovery protocol); the suggested URL assumes Lyrion Dashboard runs on the same host on port 1111. Note: discovery cannot work while a VPN is active on the phone (UDP broadcasts do not cross the tunnel) — disable the VPN during discovery or enter the URL manually
 - Keeps the screen on while the dashboard is displayed (configurable)
 - Works over plain HTTP on the local network (cleartext traffic allowed)

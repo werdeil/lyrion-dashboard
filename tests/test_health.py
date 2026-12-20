@@ -22,6 +22,7 @@ class HealthTest(unittest.TestCase):
         response = create_app().test_client().get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "ok")
+        self.assertEqual(response.get_json()["app"], "lyrion-dashboard")
         self.assertEqual(response.get_json()["version"], Config.VERSION)
 
     def test_version_matches_the_version_file(self):
