@@ -255,9 +255,7 @@ hr {
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+    margin-bottom: 4px;
     font-size: var(--fs-xs);
     color: var(--text-muted);
     text-transform: uppercase;
