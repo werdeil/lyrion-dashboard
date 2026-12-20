@@ -2337,11 +2337,25 @@ function renderTrackStats(data) {
 function setTimeAgo(row, cell, at, now) {
     row.hidden = !at;
     cell.textContent = at ? timeAgo(now - at) : '';
-    cell.title = at ? new Date(at * 1000).toLocaleString(document.documentElement.lang || undefined) : '';
+    cell.title = at ? new Date(at * 1000).toLocaleString(PAGE_LANG) : '';
+    var date = at ? pinDate(at, now - at) : '';
+    if (date) {
+        // Text nodes, never innerHTML, as renderStats builds its own (…) figures.
+        var small = document.createElement('small');
+        small.textContent = '(' + date + ')';
+        cell.append(' ', small);
+    }
 }
 
-var RELATIVE_TIME = new Intl.RelativeTimeFormat(document.documentElement.lang || undefined, { numeric: 'always' });
+var PAGE_LANG = document.documentElement.lang || undefined;
+var RELATIVE_TIME = new Intl.RelativeTimeFormat(PAGE_LANG, { numeric: 'always' });
 var TIME_UNITS = [['year', 31557600], ['month', 2629800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+// The date beside an age, as precise as the age is short: the time, the day, then the month.
+var PIN_FORMATS = [
+    [86400, new Intl.DateTimeFormat(PAGE_LANG, { timeStyle: 'short' })],
+    [2629800, new Intl.DateTimeFormat(PAGE_LANG, { day: 'numeric', month: 'short' })],
+    [Infinity, new Intl.DateTimeFormat(PAGE_LANG, { month: 'short', year: 'numeric' })],
+];
 
 function timeAgo(seconds) {
     for (var i = 0; i < TIME_UNITS.length; i++) {
@@ -2350,6 +2364,14 @@ function timeAgo(seconds) {
         }
     }
     return I18N.just_now;
+}
+
+function pinDate(at, seconds) {
+    if (seconds < 60) { return ''; }
+    for (var i = 0; i < PIN_FORMATS.length; i++) {
+        if (seconds < PIN_FORMATS[i][0]) { return PIN_FORMATS[i][1].format(new Date(at * 1000)); }
+    }
+    return '';
 }
 
 function unfoldTrackStats() {

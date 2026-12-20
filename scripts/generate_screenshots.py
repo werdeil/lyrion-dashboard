@@ -39,8 +39,7 @@ import math
 import os
 import sys
 import threading
-import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from types import MappingProxyType
 from typing import Mapping, NamedTuple
 
@@ -132,9 +131,13 @@ FAKE_STATS["velocity_30d"] = sum(
 DAY = 86400
 
 
+# The demo calendar's last day: the page ages the track's dates against this, not its own clock.
+DEMO_NOW = int(datetime(2026, 10, 15, 18, 0).timestamp())
+
+
 def _track_stats(playcount, skipcount, last_days, added_days):
-    """The playing track's figures, dated back from now as the page ages them."""
-    now = int(time.time())
+    """The playing track's figures, dated back from DEMO_NOW."""
+    now = DEMO_NOW
     return {
         "playcount": playcount, "skipcount": skipcount, "now": now,
         "lastplayed": now - last_days * DAY if last_days is not None else None,
