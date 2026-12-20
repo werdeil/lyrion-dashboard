@@ -6,7 +6,7 @@
 
     <string name="error_cannot_connect">Impossible de joindre le serveur Lyrion Dashboard. Vérifiez qu\'il est démarré et que l\'URL est correcte.</string>
     <string name="error_retry">Réessayer</string>
-    <string name="error_not_dashboard">Cette adresse n\'est pas un Lyrion Dashboard. L\'application n\'affiche que Lyrion Dashboard, une application web distincte qui tourne à côté de votre serveur Lyrion (port 1111 par défaut) ; elle ne peut pas ouvrir Lyrion lui-même (port 9000).</string>
+    <string name="error_not_dashboard">Cette adresse n\'est pas un Lyrion Dashboard, ou le tableau de bord est trop ancien pour cette application et doit être mis à jour. L\'application n\'affiche que Lyrion Dashboard, une application web distincte qui tourne à côté de votre serveur Lyrion (port 1111 par défaut) ; elle ne peut pas ouvrir Lyrion lui-même (port 9000).</string>
 
     <string name="pref_category_server">Serveur</string>
     <string name="pref_server_url">URL du serveur</string>

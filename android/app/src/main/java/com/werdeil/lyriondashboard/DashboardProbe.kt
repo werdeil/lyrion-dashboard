@@ -7,7 +7,7 @@ import java.net.URL
 
 /**
  * Tells a Lyrion Dashboard apart from any other web server by its `/health`
- * endpoint, whose JSON body carries `"status": "ok"` in every release.
+ * endpoint, whose JSON body carries `"status": "ok"` and [APP_ID] as `app`.
  */
 object DashboardProbe {
 
@@ -15,6 +15,7 @@ object DashboardProbe {
 
     private const val TIMEOUT_MS = 4000
     private const val MAX_BODY_BYTES = 4096
+    private const val APP_ID = "lyrion-dashboard"
 
     /** Prefixes `http://` when the user typed a bare host. */
     fun normalize(raw: String): String {
@@ -69,7 +70,8 @@ object DashboardProbe {
     }
 
     private fun isHealthBody(body: String): Boolean = try {
-        JSONObject(body).optString("status") == "ok"
+        val json = JSONObject(body)
+        json.optString("status") == "ok" && json.optString("app") == APP_ID
     } catch (e: Exception) {
         false
     }

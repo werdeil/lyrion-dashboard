@@ -8,7 +8,7 @@
 
     <string name="error_cannot_connect">Unable to reach the Lyrion Dashboard server. Check that it is running and that the URL is correct.</string>
     <string name="error_retry">Retry</string>
-    <string name="error_not_dashboard">This address is not a Lyrion Dashboard. The app only shows Lyrion Dashboard, a separate web app that runs next to your Lyrion server (port 1111 by default); it cannot open Lyrion itself (port 9000).</string>
+    <string name="error_not_dashboard">This address is not a Lyrion Dashboard, or the dashboard is too old for this app and needs updating. The app only shows Lyrion Dashboard, a separate web app that runs next to your Lyrion server (port 1111 by default); it cannot open Lyrion itself (port 9000).</string>
 
     <string name="pref_category_server">Server</string>
     <string name="pref_server_url">Server URL</string>

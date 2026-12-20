@@ -5,7 +5,7 @@
 | Method | Route | Description |
 |---|---|---|
 | GET | `/` | Main dashboard (now playing + stats) |
-| GET | `/health` | Health check: `{"status": "ok", "version": "X.Y.Z"}`; the Android app relies on its `"status": "ok"` to recognize the dashboard |
+| GET | `/health` | Health check: `{"status": "ok", "app": "lyrion-dashboard", "version": "X.Y.Z"}`; the Android app relies on `app` to recognize the dashboard |
 | GET, POST | `/log-level` | Reads the current log level; `POST ?level=debug` changes it without a restart |
 | GET | `/stats.json` | Library statistics (JSON) |
 | GET | `/now-playing.json` | Live state of the playing (or briefly paused) track, auto-detected (JSON) |

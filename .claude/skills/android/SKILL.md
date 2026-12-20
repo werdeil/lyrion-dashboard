@@ -58,7 +58,7 @@ CI is `.github/workflows/android.yml`: on every push touching `android/**` it ru
 
 ## Dashboard-only URL
 
-`DashboardProbe` recognizes the dashboard by its `/health` JSON body carrying `"status": "ok"` (every release since v0.1.0; `version` came later, so it is not required), so that field is a contract with the app. The settings screen saves a URL — typed or discovered — only once the probe passes, and `MainActivity` probes again before every load, which also catches a URL saved by an older version; a non-dashboard URL shows `error_not_dashboard` instead of the page. An unreachable server is refused too: nothing can be confirmed.
+`DashboardProbe` recognizes the dashboard by its `/health` JSON body carrying `"status": "ok"` and `"app": "lyrion-dashboard"` (asserted in `tests/test_health.py`), so that field is a contract with the app: a dashboard older than the field is refused like any other site, and renaming it breaks every installed app. The settings screen saves a URL — typed or discovered — only once the probe passes, and `MainActivity` probes again before every load, which also catches a URL saved by an older version; a non-dashboard URL shows `error_not_dashboard` instead of the page. An unreachable server is refused too: nothing can be confirmed.
 
 ## Strings / i18n
 
