@@ -7,6 +7,7 @@
         <EditTextPreference
             android:key="server_url"
             android:title="@string/pref_server_url"
+            android:dialogMessage="@string/pref_server_url_message"
             app:useSimpleSummaryProvider="true" />
 
         <Preference

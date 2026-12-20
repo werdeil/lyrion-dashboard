@@ -8,10 +8,12 @@
 
     <string name="error_cannot_connect">Unable to reach the Lyrion Dashboard server. Check that it is running and that the URL is correct.</string>
     <string name="error_retry">Retry</string>
+    <string name="error_not_dashboard">This address is not a Lyrion Dashboard. The app only shows Lyrion Dashboard, a separate web app that runs next to your Lyrion server (port 1111 by default); it cannot open Lyrion itself (port 9000).</string>
 
     <string name="pref_category_server">Server</string>
     <string name="pref_server_url">Server URL</string>
     <string name="pref_server_url_hint" translatable="false">http://192.168.1.10:1111</string>
+    <string name="pref_server_url_message">The address of Lyrion Dashboard (port 1111 by default), not of the Lyrion server</string>
     <string name="pref_discover">Discover server</string>
     <string name="pref_discover_summary">Search for a Lyrion Music Server on the local network</string>
 
@@ -27,4 +29,8 @@
     <string name="discover_no_server">No Lyrion server found on the network</string>
     <string name="discover_choose_server">Choose a server</string>
     <string name="discover_url_set">Server URL set to %1$s — adjust the port if the app runs elsewhere</string>
+    <string name="discover_no_dashboard">This Lyrion server has no Lyrion Dashboard on port 1111. Install the dashboard next to it, or enter its address by hand if it runs elsewhere.</string>
+
+    <string name="check_in_progress">Checking the server…</string>
+    <string name="check_refused_title">Server URL not saved</string>
 </resources>
