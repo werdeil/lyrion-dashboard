@@ -33,7 +33,6 @@
     --border-color: #3a3a3a;   /* hairlines: rules, cover edge */
     --page-pad: 16px;          /* body gutter, subtracted by the viewport-fitting calc */
     --header-h: 0px;           /* the in-app header's height with its margin, subtracted likewise */
-    --stats-peek: 64px;        /* the stats panel's top a fitted narrow card leaves in view, gutter included */
     --surface: #303030;        /* raised neutral fills: progress track, cards */
     --empty-fill: rgba(255, 255, 255, 0.05);  /* a play level never reached, a day without plays */
     --cell-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -1880,21 +1879,14 @@ body.in-app .page-header {
     }
 }
 
-/* A fitted narrow card fills the viewport but for --stats-peek, which leaves the stats
-   panel's top in view in portrait; card-fit is set by fitCard in nowplaying.js. */
-@media (max-width: 860px) and (orientation: landscape) {
-    :root {
-        --stats-peek: var(--page-pad);
-    }
-}
-
+/* A fitted narrow card fills the viewport; card-fit is set by fitCard in nowplaying.js. */
 @media (max-width: 860px) {
     .card-fit .left-panel {
         display: flex;
         flex-direction: column;
         /* dvh, as in the fixed layout above. */
-        height: calc(100vh - var(--page-pad) - var(--header-h) - var(--stats-peek));
-        height: calc(100dvh - var(--page-pad) - var(--header-h) - var(--stats-peek));
+        height: calc(100vh - var(--page-pad) - var(--header-h) - var(--page-pad));
+        height: calc(100dvh - var(--page-pad) - var(--header-h) - var(--page-pad));
     }
     .card-fit .now-playing {
         flex: 1 1 auto;
