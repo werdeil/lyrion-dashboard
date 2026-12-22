@@ -1898,8 +1898,8 @@ body.in-app .page-header {
    :where keeps the compact height weaker than the enlarged cover's. */
 @media (max-width: 860px) and (orientation: portrait) {
     :where(html:not(.card-full)) .left-panel {
-        height: max(60vh, 400px);
-        height: max(60dvh, 400px);
+        height: max(55vh, 400px);
+        height: max(55dvh, 400px);
     }
     :where(html:not(.card-full)) .np-lyrics {
         overflow-y: hidden;
