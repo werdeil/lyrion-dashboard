@@ -48,6 +48,7 @@ var el = {
     source: document.getElementById('np-lyrics-source'),
     sourceLabel: document.getElementById('np-lyrics-source-label'),
     cover:  document.getElementById('np-cover-img'),
+    coverButton: document.getElementById('np-cover-button'),
     retry:  document.getElementById('np-retry'),
     lyricsTools: document.querySelector('.np-lyrics-tools'),
     progressBar: document.getElementById('np-progress-bar'),
@@ -719,13 +720,45 @@ function versionLength(version) {
 var FIT_LANDSCAPE_MQ = '(max-width: 860px) and (orientation: landscape)';
 var FIT_PORTRAIT_MQ = '(max-width: 860px) and (orientation: portrait)';
 
+// The user's pick between the two portrait sizes, kept across tracks but not reloads.
+var lyricsExpanded = false;
+// What is on screen: the pick only applies to a fitted portrait card.
+var lyricsFull = false;
+var lyricsCompact = false;
+
 function fitCard() {
+    var root = document.documentElement;
     var words = versions.some(function(version) { return !isInstrumental(version.text); });
-    var fit = window.matchMedia && (window.matchMedia(FIT_LANDSCAPE_MQ).matches ||
-        (window.matchMedia(FIT_PORTRAIT_MQ).matches &&
-         words && !nowPlaying.classList.contains('is-empty')));
-    document.documentElement.classList.toggle('card-fit', !!fit);
+    var landscape = !!window.matchMedia && window.matchMedia(FIT_LANDSCAPE_MQ).matches;
+    // A search has no version yet, but keeps the full screen.
+    var portrait = !!window.matchMedia && window.matchMedia(FIT_PORTRAIT_MQ).matches &&
+        (words || (lyricsExpanded && searching)) && !nowPlaying.classList.contains('is-empty');
+    // Going full screen locks the page, so it never happens under someone reading the stats.
+    if (portrait && lyricsExpanded && !lyricsFull &&
+        (window.scrollY > 0 || nowPlaying.parentNode.classList.contains('is-zoomed'))) {
+        lyricsExpanded = false;
+        portrait = words;
+    }
+    var wasCompact = lyricsCompact;
+    lyricsFull = portrait && lyricsExpanded;
+    lyricsCompact = portrait && !lyricsExpanded;
+    root.classList.toggle('card-fit', landscape || portrait);
+    root.classList.toggle('lyrics-full', lyricsFull);
+    if (portrait) { el.lyrics.tabIndex = 0; } else { el.lyrics.removeAttribute('tabindex'); }
+    el.lyrics.title = lyricsCompact ? I18N.lyrics_expand : '';
+    var coverLabel = lyricsFull ? I18N.lyrics_collapse : I18N.cover_zoom;
+    el.coverButton.title = coverLabel;
+    el.coverButton.setAttribute('aria-label', coverLabel);
+    // The compact box takes no scroll gesture, so a position left by one could not be undone.
+    if (lyricsCompact && !wasCompact) {
+        setAutoFollow(true);
+        anchorLyrics();
+    }
     fitVinyl();
+}
+
+function anchorLyrics() {
+    if (lrcLines) { syncLyrics(true); } else if (lyricsCompact) { el.lyrics.scrollTop = 0; }
 }
 
 if (window.matchMedia) {
@@ -1720,7 +1753,7 @@ function scrollRoom(delta) {
 // Only travel the box can absorb counts. syncLyrics() never fires these events, and the
 // native scroll applies regardless, so below the threshold resync at once.
 el.lyrics.addEventListener('wheel', function(e) {
-    if (!lrcLines || !autoFollowScroll) { return; }
+    if (lyricsCompact || !lrcLines || !autoFollowScroll) { return; }
     var now = Date.now();
     // A gap between ticks starts a new gesture.
     if (now - wheelLastAt > 400) { wheelAccum = 0; }
@@ -1738,7 +1771,7 @@ el.lyrics.addEventListener('touchstart', function(e) {
 }, { passive: true });
 
 el.lyrics.addEventListener('touchmove', function(e) {
-    if (!lrcLines || !autoFollowScroll || touchStartY === null || !e.touches.length) { return; }
+    if (lyricsCompact || !lrcLines || !autoFollowScroll || touchStartY === null || !e.touches.length) { return; }
     var moved = touchStartY - e.touches[0].clientY;
     if (Math.min(Math.abs(moved), scrollRoom(moved)) > SCROLL_PAUSE_THRESHOLD) {
         setAutoFollow(false);
@@ -1953,7 +1986,8 @@ function animateCardContent(closing) {
 }
 
 function openCoverZoom() {
-    if (!coverZoom.root || !el.cover.getAttribute('src')) { return; }
+    // Over full-screen lyrics the tap is the card's, which shrinks them back.
+    if (lyricsFull || !coverZoom.root || !el.cover.getAttribute('src')) { return; }
     var from = el.cover.getBoundingClientRect();
     var cardHeight = nowPlaying.getBoundingClientRect().height;
     stopZoomAnims();
@@ -2004,6 +2038,45 @@ if (coverZoom.button && coverZoom.root) {
         if (e.key === 'Escape') { closeCoverZoom(); }
     });
 }
+
+var expandAnim = null;
+
+function setLyricsExpanded(on) {
+    var panel = coverZoom.panel;
+    var from = panel.getBoundingClientRect();
+    if (expandAnim) { expandAnim.cancel(); }
+    if (on) { window.scrollTo(0, 0); }
+    lyricsExpanded = on;
+    fitCard();
+    anchorLyrics();
+    if (prefersReducedMotion()) { return; }
+    var to = panel.getBoundingClientRect();
+    expandAnim = panel.animate([
+        { height: from.height + 'px', transform: 'translateY(' + (from.top - to.top) + 'px)' },
+        { height: to.height + 'px', transform: 'none' },
+    ], zoomOpts(false));
+    // The anchor is a fraction of the box's height, settled only now.
+    expandAnim.onfinish = anchorLyrics;
+}
+
+nowPlaying.addEventListener('click', function(e) {
+    var control = e.target.closest('a, button');
+    if (control && control !== el.coverButton) { return; }
+    if (lyricsFull) {
+        // A keyboard click on the cover carries no position.
+        if (control || e.clientY < el.lyrics.getBoundingClientRect().top) { setLyricsExpanded(false); }
+    } else if (lyricsCompact && el.lyrics.contains(e.target) && window.getSelection().isCollapsed) {
+        setLyricsExpanded(true);
+    }
+});
+
+el.lyrics.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && lyricsCompact) { setLyricsExpanded(true); }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && lyricsFull) { setLyricsExpanded(false); }
+});
 
 function fitCardCover() {
     el.cover.closest('.np-cover').style.setProperty('--np-cover-r', coverRatio(el.cover));

@@ -1879,7 +1879,8 @@ body.in-app .page-header {
     }
 }
 
-/* A fitted narrow card fills the viewport; card-fit is set by fitCard in nowplaying.js. */
+/* A fitted narrow card fills the viewport; card-fit and lyrics-full are set by fitCard in
+   nowplaying.js. */
 @media (max-width: 860px) {
     .card-fit .left-panel {
         display: flex;
@@ -1906,5 +1907,35 @@ body.in-app .page-header {
         flex: 1 1 0;
         max-height: none;
     }
+}
+
+/* Portrait has two sizes, and only one of the page and the lyrics scrolls in each.
+   :where keeps the compact height weaker than the enlarged cover's. */
+@media (max-width: 860px) and (orientation: portrait) {
+    .card-fit:where(:not(.lyrics-full)) .left-panel {
+        height: max(60vh, 400px);
+        height: max(60dvh, 400px);
+    }
+    .card-fit:where(:not(.lyrics-full)) .np-lyrics {
+        overflow-y: hidden;
+        cursor: pointer;
+    }
+    .lyrics-full,
+    .lyrics-full body {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    .lyrics-full .np-lyrics {
+        overscroll-behavior: contain;
+    }
+    .lyrics-full .np-cover-button {
+        cursor: pointer;
+    }
+}
+
+.np-lyrics:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
 }
 
