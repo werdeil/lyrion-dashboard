@@ -1903,10 +1903,10 @@ body.in-app .page-header {
     }
     :where(html:not(.card-full)) .np-lyrics {
         overflow-y: hidden;
-        cursor: pointer;
     }
-    .now-playing.is-empty,
-    .card-full .now-playing {
+    /* A touch screen flashes whatever has this cursor, so it marks only what a tap toggles. */
+    .np-lyrics,
+    .now-playing.is-empty {
         cursor: pointer;
     }
     /* The full-screen card's height in both sizes, so a resize uncovers the belt without

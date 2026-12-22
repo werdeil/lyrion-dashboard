@@ -2059,7 +2059,8 @@ nowPlaying.addEventListener('click', function(e) {
     if (control && control !== el.coverButton) { return; }
     var idle = nowPlaying.classList.contains('is-empty');
     if (!control && !window.getSelection().isCollapsed) { return; }
-    if (cardFull || (cardCompact && (idle || el.lyrics.contains(e.target)))) {
+    // Compact, the cover's own click enlarges it.
+    if (control ? cardFull : (cardFull || cardCompact) && (idle || el.lyrics.contains(e.target))) {
         setCardExpanded(!cardFull);
     }
 });
