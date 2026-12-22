@@ -1782,8 +1782,8 @@ if (el.scrollReset) {
     });
 }
 
-// Pull-to-refresh, app only. The zone leaves out the lyrics block, which
-// scrolls, and the gesture reloads through the shell rather than in-page.
+// Pull-to-refresh, app only, reloading through the shell rather than in-page. The zone
+// leaves out the lyrics, which scroll; compact, only the page does and all of it pulls.
 var PULL_ZONE = '.np-side, .np-meta, .np-empty';
 var PULL_TRIGGER = 72;
 var PULL_MAX = 104;
@@ -1818,11 +1818,11 @@ function pullCanStart(e) {
     return !pullBusy && e.touches.length === 1 &&
         (window.scrollY || window.pageYOffset || 0) <= 0 &&
         nowPlaying.scrollTop <= 0 &&
-        !!(e.target && e.target.closest && e.target.closest(PULL_ZONE));
+        (cardCompact || !!(e.target && e.target.closest && e.target.closest(PULL_ZONE)));
 }
 
 if (pullBadge && APP_BRIDGE && APP_BRIDGE.reload) {
-    nowPlaying.addEventListener('touchstart', function(e) {
+    document.addEventListener('touchstart', function(e) {
         if (!pullCanStart(e)) { return; }
         pullStartY = e.touches[0].clientY;
         pullStartX = e.touches[0].clientX;
@@ -1830,7 +1830,7 @@ if (pullBadge && APP_BRIDGE && APP_BRIDGE.reload) {
         pullOwned = false;
     }, { passive: true });
 
-    nowPlaying.addEventListener('touchmove', function(e) {
+    document.addEventListener('touchmove', function(e) {
         if (!pullTracking || !e.touches.length) { return; }
         var moved = e.touches[0].clientY - pullStartY;
         var sideways = Math.abs(e.touches[0].clientX - pullStartX);
@@ -1846,7 +1846,7 @@ if (pullBadge && APP_BRIDGE && APP_BRIDGE.reload) {
         paintPull(moved - PULL_SLOP);
     }, { passive: false });
 
-    nowPlaying.addEventListener('touchend', function() {
+    document.addEventListener('touchend', function() {
         if (pullOwned && pullArmed) {
             pullBusy = true;
             pullBadge.classList.remove('is-dragging');
@@ -1858,7 +1858,7 @@ if (pullBadge && APP_BRIDGE && APP_BRIDGE.reload) {
         resetPull();
     }, { passive: true });
 
-    nowPlaying.addEventListener('touchcancel', resetPull, { passive: true });
+    document.addEventListener('touchcancel', resetPull, { passive: true });
 }
 
 var coverZoom = {
