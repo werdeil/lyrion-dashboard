@@ -1905,8 +1905,16 @@ body.in-app .page-header {
         overflow-y: hidden;
         cursor: pointer;
     }
-    .now-playing.is-empty {
+    .now-playing.is-empty,
+    .card-full .now-playing {
         cursor: pointer;
+    }
+    /* The full-screen card's height in both sizes, so a resize uncovers the belt without
+       re-laying it; vh, the large viewport, holds still under a browser's sliding bar. */
+    .np-empty-mosaic {
+        top: -32px;
+        bottom: auto;
+        height: calc(100vh - 2 * var(--page-pad) - var(--header-h) + 64px);
     }
     .card-full,
     .card-full body {

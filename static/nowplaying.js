@@ -733,7 +733,7 @@ function fitCard() {
     document.documentElement.classList.toggle('card-full', cardFull);
     var sizeLabel = cardFull ? I18N.card_collapse : I18N.card_expand;
     var idle = nowPlaying.classList.contains('is-empty');
-    setCardTrigger(el.lyrics, portrait && !idle, cardCompact ? sizeLabel : '');
+    setCardTrigger(el.lyrics, portrait && !idle, sizeLabel);
     setCardTrigger(el.empty, portrait && idle, sizeLabel);
     var coverLabel = cardFull ? sizeLabel : I18N.cover_zoom;
     el.coverButton.title = coverLabel;
@@ -926,6 +926,8 @@ function setSearching(on) {
 var MOSAIC_TILE = 130;
 var MOSAIC_MIN_ROWS = 3;
 var MOSAIC_MAX_ROWS = 4;
+// In portrait the mosaic is as tall as the full-screen card, and the compact one crops it.
+var MOSAIC_MAX_ROWS_PORTRAIT = 6;
 var MOSAIC_GAP = 10;
 // How long the belt rests between advances, which is what it costs: a backdrop
 // in constant motion is recomposited every frame and takes a whole core.
@@ -954,7 +956,8 @@ function mosaicGridRows(W, H, rows) {
 
 // Layout and cover request both derive from this, so they can't drift.
 function mosaicGrid(W, H) {
-    return mosaicGridRows(W, H, Math.min(MOSAIC_MAX_ROWS,
+    var portrait = !!window.matchMedia && window.matchMedia(PORTRAIT_MQ).matches;
+    return mosaicGridRows(W, H, Math.min(portrait ? MOSAIC_MAX_ROWS_PORTRAIT : MOSAIC_MAX_ROWS,
         Math.max(MOSAIC_MIN_ROWS, Math.round(H / MOSAIC_TILE))));
 }
 
@@ -1081,17 +1084,17 @@ function mosaicTileSettled() {
 }
 
 // Where the idle content starts, in the mosaic's frame (its tilt ignored).
-function mosaicContentTop(H) {
+function mosaicContentTop() {
     var first = el.empty.querySelector('.np-empty-content > *');
-    if (!first || !first.offsetParent) { return H / 2; }
+    if (!first || !first.offsetParent) { return el.empty.offsetHeight / 2 - el.emptyMosaic.offsetTop; }
     return first.getBoundingClientRect().top - el.empty.getBoundingClientRect().top - el.emptyMosaic.offsetTop;
 }
 
 // The slot the newest cover starts in: its seam with the slot behind it, where the
 // record rides, sits over the card's centre line, in the row the idle content
 // starts in (never the first, which the card's edge crops).
-function mosaicStartSlot(g, W, H, tile) {
-    var limit = mosaicContentTop(H) - MOSAIC_GAP;
+function mosaicStartSlot(g, W, tile) {
+    var limit = mosaicContentTop() - MOSAIC_GAP;
     var clear = 0;
     while (clear < g.rows && clear * g.rowH + MOSAIC_GAP / 2 + tile <= limit) { clear++; }
     var row = Math.min(Math.max(clear, 1), g.rows - 1);
@@ -1257,7 +1260,7 @@ function layoutMosaic(ids) {
         // Where each tile is drawn, and the row drop owed to it.
         drawnX: [], drawnY: [], dropY: [],
     };
-    mosaicGeom.phase = mosaicStartSlot(mosaicGeom, W, H, grid.tile) * grid.step;
+    mosaicGeom.phase = mosaicStartSlot(mosaicGeom, W, grid.tile) * grid.step;
     // Placed before entering the document: a tile first rendered already at its
     // position has no earlier transform, so the glide can't fire on layout.
     positionMosaic(mosaicGeom.phase);
@@ -1316,8 +1319,7 @@ function loadMosaic() {
         .catch(function() { mosaicLoading = false; });
 }
 
-// The mosaic backs the card while playing too, so the card's own size changes
-// (a fitted card, a track without lyrics) re-lay it, not only the window's.
+// Watches the mosaic's own box, which the portrait card's two sizes leave alone.
 var mosaicResizeTimer = null;
 function refitMosaic() {
     if (!mosaicIds) { return; }
@@ -2056,17 +2058,15 @@ nowPlaying.addEventListener('click', function(e) {
     var control = e.target.closest('a, button');
     if (control && control !== el.coverButton) { return; }
     var idle = nowPlaying.classList.contains('is-empty');
-    if (cardFull) {
-        // A keyboard click on the cover carries no position.
-        if (idle || control || e.clientY < el.lyrics.getBoundingClientRect().top) { setCardExpanded(false); }
-    } else if (cardCompact && (idle || el.lyrics.contains(e.target)) && window.getSelection().isCollapsed) {
-        setCardExpanded(true);
+    if (!control && !window.getSelection().isCollapsed) { return; }
+    if (cardFull || (cardCompact && (idle || el.lyrics.contains(e.target)))) {
+        setCardExpanded(!cardFull);
     }
 });
 
 [el.lyrics, el.empty].forEach(function(box) {
     box.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' && e.target === box && cardCompact) { setCardExpanded(true); }
+        if (e.key === 'Enter' && e.target === box && (cardFull || cardCompact)) { setCardExpanded(!cardFull); }
     });
 });
 
