@@ -638,9 +638,7 @@ var VINYL_MIN = 64;
 var VINYL_MAX = 300;
 var VINYL_GAP = 18;
 
-// The large record needs a box whose height comes from the viewport: one sized
-// by its own content would grow with the record. Centred on the box, it leaves
-// the message's height plus a gap free on both sides.
+// Centred on the box, the record leaves the message's height plus a gap free on both sides.
 function fitVinyl() {
     if (!emptyView || emptyView.root.parentNode !== el.lyrics) { return; }
     var box = el.lyrics;
@@ -648,7 +646,6 @@ function fitVinyl() {
     box.classList.remove('is-roomy');
     vinyl.style.width = '';
     vinyl.style.height = '';
-    if (getComputedStyle(box).flexBasis !== '0px') { return; }
     box.classList.add('is-roomy');
     var css = getComputedStyle(box);
     var height = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
@@ -715,62 +712,55 @@ function versionLength(version) {
     return ' \u00b7 ' + Math.floor(secs / 60) + ':' + ('0' + (Math.round(secs) % 60)).slice(-2);
 }
 
-// Stacked, a landscape screen always fits the card to it; portrait only once there are
-// lyrics, which an instrumental marker alone is not.
-var FIT_LANDSCAPE_MQ = '(max-width: 860px) and (orientation: landscape)';
-var FIT_PORTRAIT_MQ = '(max-width: 860px) and (orientation: portrait)';
+var PORTRAIT_MQ = '(max-width: 860px) and (orientation: portrait)';
 
-// The user's pick between the two portrait sizes, kept across tracks but not reloads.
-var lyricsExpanded = false;
-// What is on screen: the pick only applies to a fitted portrait card.
-var lyricsFull = false;
-var lyricsCompact = false;
+// The user's pick between the two portrait sizes, whatever the card shows; not kept across reloads.
+var cardExpanded = false;
+// What is on screen: other layouts have a single size, and neither is set.
+var cardFull = false;
+var cardCompact = false;
 
 function fitCard() {
-    var root = document.documentElement;
-    var words = versions.some(function(version) { return !isInstrumental(version.text); });
-    var landscape = !!window.matchMedia && window.matchMedia(FIT_LANDSCAPE_MQ).matches;
-    // A search has no version yet, but keeps the full screen.
-    var portrait = !!window.matchMedia && window.matchMedia(FIT_PORTRAIT_MQ).matches &&
-        (words || (lyricsExpanded && searching)) && !nowPlaying.classList.contains('is-empty');
-    // Going full screen locks the page, so it never happens under someone reading the stats.
-    if (portrait && lyricsExpanded && !lyricsFull &&
+    var portrait = !!window.matchMedia && window.matchMedia(PORTRAIT_MQ).matches;
+    // Full screen locks the page, so a rotation never applies it to one that has left the card.
+    if (portrait && cardExpanded && !cardFull &&
         (window.scrollY > 0 || nowPlaying.parentNode.classList.contains('is-zoomed'))) {
-        lyricsExpanded = false;
-        portrait = words;
+        cardExpanded = false;
     }
-    var wasCompact = lyricsCompact;
-    lyricsFull = portrait && lyricsExpanded;
-    lyricsCompact = portrait && !lyricsExpanded;
-    root.classList.toggle('card-fit', landscape || portrait);
-    root.classList.toggle('lyrics-full', lyricsFull);
-    if (portrait) { el.lyrics.tabIndex = 0; } else { el.lyrics.removeAttribute('tabindex'); }
-    el.lyrics.title = lyricsCompact ? I18N.lyrics_expand : '';
-    var coverLabel = lyricsFull ? I18N.lyrics_collapse : I18N.cover_zoom;
+    var wasCompact = cardCompact;
+    cardFull = portrait && cardExpanded;
+    cardCompact = portrait && !cardExpanded;
+    document.documentElement.classList.toggle('card-full', cardFull);
+    var sizeLabel = cardFull ? I18N.card_collapse : I18N.card_expand;
+    var idle = nowPlaying.classList.contains('is-empty');
+    setCardTrigger(el.lyrics, portrait && !idle, cardCompact ? sizeLabel : '');
+    setCardTrigger(el.empty, portrait && idle, sizeLabel);
+    var coverLabel = cardFull ? sizeLabel : I18N.cover_zoom;
     el.coverButton.title = coverLabel;
     el.coverButton.setAttribute('aria-label', coverLabel);
     // The compact box takes no scroll gesture, so a position left by one could not be undone.
-    if (lyricsCompact && !wasCompact) {
+    if (cardCompact && !wasCompact) {
         setAutoFollow(true);
         anchorLyrics();
     }
-    fitVinyl();
+}
+
+function setCardTrigger(box, on, label) {
+    if (on) { box.tabIndex = 0; } else { box.removeAttribute('tabindex'); }
+    box.title = on ? label : '';
 }
 
 function anchorLyrics() {
-    if (lrcLines) { syncLyrics(true); } else if (lyricsCompact) { el.lyrics.scrollTop = 0; }
+    if (lrcLines) { syncLyrics(true); } else if (cardCompact) { el.lyrics.scrollTop = 0; }
 }
 
 if (window.matchMedia) {
-    [FIT_LANDSCAPE_MQ, FIT_PORTRAIT_MQ].forEach(function(query) {
-        window.matchMedia(query).addEventListener('change', fitCard);
-    });
+    window.matchMedia(PORTRAIT_MQ).addEventListener('change', fitCard);
 }
 fitCard();
 
 // Callers run right after setLyrics(), so lrcLines tells whether the text on screen is synced.
 function updateSource() {
-    fitCard();
     if (!el.source) { return; }
     var version = versions[versionIdx];
     var label = version && (lyricsHidden ? I18N.lyrics_hidden_chip : sourceLabel(version));
@@ -1580,7 +1570,10 @@ function render(data) {
         return;
     }
 
-    nowPlaying.classList.remove('is-empty');
+    if (nowPlaying.classList.contains('is-empty')) {
+        nowPlaying.classList.remove('is-empty');
+        fitCard();
+    }
     nowPlaying.classList.toggle('is-paused', !!data.paused);
     trackStats.box.classList.toggle('is-paused', !!data.paused);
     mosaicLoaded = false;
@@ -1753,7 +1746,7 @@ function scrollRoom(delta) {
 // Only travel the box can absorb counts. syncLyrics() never fires these events, and the
 // native scroll applies regardless, so below the threshold resync at once.
 el.lyrics.addEventListener('wheel', function(e) {
-    if (lyricsCompact || !lrcLines || !autoFollowScroll) { return; }
+    if (cardCompact || !lrcLines || !autoFollowScroll) { return; }
     var now = Date.now();
     // A gap between ticks starts a new gesture.
     if (now - wheelLastAt > 400) { wheelAccum = 0; }
@@ -1771,7 +1764,7 @@ el.lyrics.addEventListener('touchstart', function(e) {
 }, { passive: true });
 
 el.lyrics.addEventListener('touchmove', function(e) {
-    if (lyricsCompact || !lrcLines || !autoFollowScroll || touchStartY === null || !e.touches.length) { return; }
+    if (cardCompact || !lrcLines || !autoFollowScroll || touchStartY === null || !e.touches.length) { return; }
     var moved = touchStartY - e.touches[0].clientY;
     if (Math.min(Math.abs(moved), scrollRoom(moved)) > SCROLL_PAUSE_THRESHOLD) {
         setAutoFollow(false);
@@ -1986,8 +1979,8 @@ function animateCardContent(closing) {
 }
 
 function openCoverZoom() {
-    // Over full-screen lyrics the tap is the card's, which shrinks them back.
-    if (lyricsFull || !coverZoom.root || !el.cover.getAttribute('src')) { return; }
+    // Full screen, the tap is the card's, which shrinks them back.
+    if (cardFull || !coverZoom.root || !el.cover.getAttribute('src')) { return; }
     var from = el.cover.getBoundingClientRect();
     var cardHeight = nowPlaying.getBoundingClientRect().height;
     stopZoomAnims();
@@ -2041,12 +2034,12 @@ if (coverZoom.button && coverZoom.root) {
 
 var expandAnim = null;
 
-function setLyricsExpanded(on) {
+function setCardExpanded(on) {
     var panel = coverZoom.panel;
     var from = panel.getBoundingClientRect();
     if (expandAnim) { expandAnim.cancel(); }
     if (on) { window.scrollTo(0, 0); }
-    lyricsExpanded = on;
+    cardExpanded = on;
     fitCard();
     anchorLyrics();
     if (prefersReducedMotion()) { return; }
@@ -2062,20 +2055,23 @@ function setLyricsExpanded(on) {
 nowPlaying.addEventListener('click', function(e) {
     var control = e.target.closest('a, button');
     if (control && control !== el.coverButton) { return; }
-    if (lyricsFull) {
+    var idle = nowPlaying.classList.contains('is-empty');
+    if (cardFull) {
         // A keyboard click on the cover carries no position.
-        if (control || e.clientY < el.lyrics.getBoundingClientRect().top) { setLyricsExpanded(false); }
-    } else if (lyricsCompact && el.lyrics.contains(e.target) && window.getSelection().isCollapsed) {
-        setLyricsExpanded(true);
+        if (idle || control || e.clientY < el.lyrics.getBoundingClientRect().top) { setCardExpanded(false); }
+    } else if (cardCompact && (idle || el.lyrics.contains(e.target)) && window.getSelection().isCollapsed) {
+        setCardExpanded(true);
     }
 });
 
-el.lyrics.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && lyricsCompact) { setLyricsExpanded(true); }
+[el.lyrics, el.empty].forEach(function(box) {
+    box.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target === box && cardCompact) { setCardExpanded(true); }
+    });
 });
 
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && lyricsFull) { setLyricsExpanded(false); }
+    if (e.key === 'Escape' && cardFull) { setCardExpanded(false); }
 });
 
 function fitCardCover() {

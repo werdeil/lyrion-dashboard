@@ -1700,7 +1700,7 @@ body.in-app .page-header {
 
 @media (max-width: 860px) and (orientation: portrait) {
     /* The stacked card is taller than wide, so the enlarged cover squares it off. */
-    .card-fit .left-panel.is-zoomed {
+    .left-panel.is-zoomed {
         height: auto;
     }
     .left-panel.is-zoomed .now-playing {
@@ -1854,20 +1854,6 @@ body.in-app .page-header {
     }
 }
 
-/* Floor the compact card, per cover size, so the idle mosaic and a lyrics-less
-   playing card share a height instead of the card growing when playback starts. */
-@media (min-width: 541px) and (max-width: 860px) {
-    .now-playing {
-        min-height: 345px;
-    }
-}
-
-@media (max-width: 540px) {
-    .now-playing {
-        min-height: 275px;
-    }
-}
-
 /* Stacked layouts only, where the cover sets the first row; 100px is about the
    meta's height, under which the row stops shrinking. */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 1080px) {
@@ -1879,62 +1865,65 @@ body.in-app .page-header {
     }
 }
 
-/* A fitted narrow card fills the viewport; card-fit and lyrics-full are set by fitCard in
-   nowplaying.js. */
+/* The stacked card takes its height from the viewport, never from what it shows. */
 @media (max-width: 860px) {
-    .card-fit .left-panel {
+    .left-panel {
         display: flex;
         flex-direction: column;
         /* dvh, as in the fixed layout above. */
         height: calc(100vh - var(--page-pad) - var(--header-h) - var(--page-pad));
         height: calc(100dvh - var(--page-pad) - var(--header-h) - var(--page-pad));
     }
-    .card-fit .now-playing {
+    .now-playing {
         flex: 1 1 auto;
         min-height: 0;
         grid-template-rows: auto 1fr;
         overflow: hidden;
     }
-    .card-fit .np-lyrics-block {
+    .np-lyrics-block {
         display: flex;
         flex-direction: column;
         min-height: 0;
         /* The card's align-items:start would size this to its content. */
         align-self: stretch;
     }
-    .card-fit .np-lyrics {
+    .np-lyrics {
         /* Basis 0, as in the fixed layout. */
         flex: 1 1 0;
         max-height: none;
     }
 }
 
-/* Portrait has two sizes, and only one of the page and the lyrics scrolls in each.
+/* card-full (fitCard in nowplaying.js) picks the size; one of the page and the lyrics scrolls.
    :where keeps the compact height weaker than the enlarged cover's. */
 @media (max-width: 860px) and (orientation: portrait) {
-    .card-fit:where(:not(.lyrics-full)) .left-panel {
+    :where(html:not(.card-full)) .left-panel {
         height: max(60vh, 400px);
         height: max(60dvh, 400px);
     }
-    .card-fit:where(:not(.lyrics-full)) .np-lyrics {
+    :where(html:not(.card-full)) .np-lyrics {
         overflow-y: hidden;
         cursor: pointer;
     }
-    .lyrics-full,
-    .lyrics-full body {
+    .now-playing.is-empty {
+        cursor: pointer;
+    }
+    .card-full,
+    .card-full body {
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
     }
-    .lyrics-full .np-lyrics {
+    .card-full .np-lyrics {
         overscroll-behavior: contain;
     }
-    .lyrics-full .np-cover-button {
+    .card-full .np-cover-button {
         cursor: pointer;
     }
 }
 
-.np-lyrics:focus-visible {
+.np-lyrics:focus-visible,
+.np-empty:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: -2px;
 }
