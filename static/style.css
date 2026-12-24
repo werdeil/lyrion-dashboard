@@ -33,7 +33,6 @@
     --border-color: #3a3a3a;   /* hairlines: rules, cover edge */
     --page-pad: 16px;          /* body gutter, subtracted by the viewport-fitting calc */
     --header-h: 0px;           /* the in-app header's height with its margin, subtracted likewise */
-    --stats-peek: 64px;        /* the stats panel's top a fitted narrow card leaves in view, gutter included */
     --surface: #303030;        /* raised neutral fills: progress track, cards */
     --empty-fill: rgba(255, 255, 255, 0.05);  /* a play level never reached, a day without plays */
     --cell-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -1701,7 +1700,7 @@ body.in-app .page-header {
 
 @media (max-width: 860px) and (orientation: portrait) {
     /* The stacked card is taller than wide, so the enlarged cover squares it off. */
-    .card-fit .left-panel.is-zoomed {
+    .left-panel.is-zoomed {
         height: auto;
     }
     .left-panel.is-zoomed .now-playing {
@@ -1855,20 +1854,6 @@ body.in-app .page-header {
     }
 }
 
-/* Floor the compact card, per cover size, so the idle mosaic and a lyrics-less
-   playing card share a height instead of the card growing when playback starts. */
-@media (min-width: 541px) and (max-width: 860px) {
-    .now-playing {
-        min-height: 345px;
-    }
-}
-
-@media (max-width: 540px) {
-    .now-playing {
-        min-height: 275px;
-    }
-}
-
 /* Stacked layouts only, where the cover sets the first row; 100px is about the
    meta's height, under which the row stops shrinking. */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 1080px) {
@@ -1880,39 +1865,74 @@ body.in-app .page-header {
     }
 }
 
-/* A fitted narrow card fills the viewport but for --stats-peek, which leaves the stats
-   panel's top in view in portrait; card-fit is set by fitCard in nowplaying.js. */
-@media (max-width: 860px) and (orientation: landscape) {
-    :root {
-        --stats-peek: var(--page-pad);
-    }
-}
-
+/* The stacked card takes its height from the viewport, never from what it shows. */
 @media (max-width: 860px) {
-    .card-fit .left-panel {
+    .left-panel {
         display: flex;
         flex-direction: column;
         /* dvh, as in the fixed layout above. */
-        height: calc(100vh - var(--page-pad) - var(--header-h) - var(--stats-peek));
-        height: calc(100dvh - var(--page-pad) - var(--header-h) - var(--stats-peek));
+        height: calc(100vh - var(--page-pad) - var(--header-h) - var(--page-pad));
+        height: calc(100dvh - var(--page-pad) - var(--header-h) - var(--page-pad));
     }
-    .card-fit .now-playing {
+    .now-playing {
         flex: 1 1 auto;
         min-height: 0;
         grid-template-rows: auto 1fr;
         overflow: hidden;
     }
-    .card-fit .np-lyrics-block {
+    .np-lyrics-block {
         display: flex;
         flex-direction: column;
         min-height: 0;
         /* The card's align-items:start would size this to its content. */
         align-self: stretch;
     }
-    .card-fit .np-lyrics {
+    .np-lyrics {
         /* Basis 0, as in the fixed layout. */
         flex: 1 1 0;
         max-height: none;
     }
+}
+
+/* card-full (fitCard in nowplaying.js) picks the size; one of the page and the lyrics scrolls.
+   :where keeps the compact height weaker than the enlarged cover's. */
+@media (max-width: 860px) and (orientation: portrait) {
+    :where(html:not(.card-full)) .left-panel {
+        height: max(55vh, 400px);
+        height: max(55dvh, 400px);
+    }
+    :where(html:not(.card-full)) .np-lyrics {
+        overflow-y: hidden;
+    }
+    /* A touch screen flashes whatever has this cursor, so it marks only what a tap toggles. */
+    .np-lyrics,
+    .now-playing.is-empty {
+        cursor: pointer;
+    }
+    /* The full-screen card's height in both sizes, so a resize uncovers the belt without
+       re-laying it; vh, the large viewport, holds still under a browser's sliding bar. */
+    .np-empty-mosaic {
+        top: -32px;
+        bottom: auto;
+        height: calc(100vh - 2 * var(--page-pad) - var(--header-h) + 64px);
+    }
+    .card-full,
+    .card-full body {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    .card-full .np-lyrics {
+        overscroll-behavior: contain;
+    }
+    .card-full .np-cover-button {
+        cursor: pointer;
+    }
+}
+
+.np-lyrics:focus-visible,
+.np-empty:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
 }
 
