@@ -9,3 +9,6 @@ docker-compose.override.yml
 CLAUDE.local.md
 .venv/
 venv/
+
+# Assembled plugin (plugin/build.py)
+plugin/dist/

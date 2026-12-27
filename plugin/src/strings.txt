@@ -1,0 +1,7 @@
+PLUGIN_LYRIONDASHBOARD
+	EN	Lyrion Dashboard
+	FR	Lyrion Dashboard
+
+PLUGIN_LYRIONDASHBOARD_DESC
+	EN	A glanceable now-playing page with synced lyrics, recent plays and library statistics.
+	FR	Une page « en cours de lecture » à consulter d'un coup d'œil, avec paroles synchronisées, dernières écoutes et statistiques de la bibliothèque.
