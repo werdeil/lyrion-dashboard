@@ -6,8 +6,8 @@ The dashboard as a plugin of [Lyrion Music Server](https://github.com/LMS-Commun
 
 ## Installation
 
-1. In Lyrion's settings, on the plugin management page, add `https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml` to the additional repositories and save.
-2. Tick **Lyrion Dashboard** in the list, save, and restart Lyrion when it asks.
+1. In Lyrion, under *Settings → Plugins → Additional Repositories*, add `https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml`.
+2. Install **Lyrion Dashboard** from the plugin list and restart Lyrion.
 3. Open the dashboard from the Extras menu, or at `http://your-server:9000/dashboard/`.
 
 Updates then come with Lyrion's own plugin updates. Without access to GitHub from the server, unzip the `LyrionDashboard-X.Y.Z.zip` of a [release](https://github.com/werdeil/lyrion-dashboard/releases) into a `LyrionDashboard` folder inside `InstalledPlugins/Plugins/`, under Lyrion's cache directory, and restart Lyrion.

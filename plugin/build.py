@@ -14,6 +14,8 @@ from jinja2 import Environment, FileSystemLoader
 PLUGIN = Path(__file__).resolve().parent
 REPO = PLUGIN.parent
 NAME = "LyrionDashboard"
+REPOSITORY_TITLES = {"EN": "werdeil's Lyrion plugins", "FR": "Plugins Lyrion de werdeil"}
+ICON_BASE = "https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/plugin/src/HTML/EN/"
 
 
 def _perl_quote(text):
@@ -124,10 +126,12 @@ def write_repository(target, archive, url):
     manifest = _manifest(target)
     application = manifest.find("targetApplication")
     root = ElementTree.Element("extensions")
+    details = ElementTree.SubElement(root, "details")
+    for lang, text in REPOSITORY_TITLES.items():
+        ElementTree.SubElement(details, "title", {"lang": lang}).text = text
     plugin = ElementTree.SubElement(ElementTree.SubElement(root, "plugins"), "plugin", {
         "name": NAME,
         "version": manifest.findtext("version"),
-        "target": "unix|mac|win",
         "minTarget": application.findtext("minVersion"),
         "maxTarget": application.findtext("maxVersion"),
     })
@@ -135,14 +139,15 @@ def write_repository(target, archive, url):
         for lang, text in _strings(target, manifest.findtext(source)).items():
             ElementTree.SubElement(plugin, tag, {"lang": lang}).text = text
     for tag, text in (
-        ("url", url),
-        ("sha", hashlib.sha1(archive.read_bytes(), usedforsecurity=False).hexdigest()),
-        ("link", manifest.findtext("homepageURL")),
         ("creator", manifest.findtext("creator")),
         ("category", manifest.findtext("category")),
+        ("link", manifest.findtext("homepageURL")),
+        ("icon", ICON_BASE + manifest.findtext("icon")),
+        ("url", url),
+        ("sha", hashlib.sha1(archive.read_bytes(), usedforsecurity=False).hexdigest()),
     ):
         ElementTree.SubElement(plugin, tag).text = text
-    ElementTree.indent(root)
+    ElementTree.indent(root, "\t")
     path = target.parent / "repo.xml"
     ElementTree.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
     return path

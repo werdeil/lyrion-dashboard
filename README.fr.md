@@ -45,10 +45,10 @@ De gauche à droite, cliquez pour la version pleine taille : la pochette agrandi
 
 ### En plugin Lyrion (recommandé)
 
-Le plus simple : le dashboard tourne dans Lyrion 8.5 ou plus récent, sans rien d'autre à installer. Dans les réglages des plugins de Lyrion, ajoutez ce dépôt, puis cochez **Lyrion Dashboard** :
+Le plus simple : le dashboard tourne dans Lyrion 8.5 ou plus récent, sans rien d'autre à installer. Dans Lyrion, sous *Paramètres → Plugins → Répertoires supplémentaires*, ajoutez cette adresse, puis installez **Lyrion Dashboard** depuis la liste des plugins et redémarrez Lyrion :
 
 ```
-https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml
+https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml
 ```
 
 La page est ensuite sur `http://votre-serveur:9000/dashboard/`. Détails, différences et migration depuis Docker : voir la page [Plugin](plugin/README.fr.md).

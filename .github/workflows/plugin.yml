@@ -88,11 +88,32 @@ jobs:
             exit 1
           }
 
-      # Lyrion servers follow repo.xml through releases/latest/download, so its name must not change.
-      - name: Build and attach the archive and its repository file
+      - name: Build and attach the archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           archive="LyrionDashboard-${TAG#v}.zip"
           python plugin/build.py --repo-xml "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$archive"
-          gh release upload "$TAG" "plugin/dist/$archive" plugin/dist/repo.xml --clobber
+          gh release upload "$TAG" "plugin/dist/$archive" --clobber
+
+      - uses: actions/checkout@v7
+        if: ${{ !github.event.release.prerelease }}
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: default-branch
+
+      # Lyrion servers read repo.xml on the default branch.
+      - name: Announce the version in repo.xml
+        if: ${{ !github.event.release.prerelease }}
+        working-directory: default-branch
+        run: |
+          cp ../plugin/dist/repo.xml repo.xml
+          git add repo.xml
+          if git diff --cached --quiet; then
+            echo "repo.xml already announces $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(release): announce plugin $TAG"
+          git push

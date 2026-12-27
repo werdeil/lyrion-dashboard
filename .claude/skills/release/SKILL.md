@@ -57,7 +57,7 @@ The same `release: published` event builds the container image and pushes it to 
 
 ## Publishing → the Lyrion plugin (`.github/workflows/plugin.yml`)
 
-The same event compares the plugin with the Flask app on the oldest and newest supported Lyrion, checks the tag against `install.xml`, then attaches `LyrionDashboard-X.Y.Z.zip` and `repo.xml` to the release. Lyrion servers subscribe to `releases/latest/download/repo.xml`, so that asset name must not change, and a pre-release never reaches them.
+The same event compares the plugin with the Flask app on the oldest and newest supported Lyrion, checks the tag against `install.xml`, and attaches `LyrionDashboard-X.Y.Z.zip` to the release. It then commits `repo.xml` at the root of `master`, the file Lyrion servers read at `raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml`, as in `lyrion-sleep-end-of-track`. The commit comes after the upload, since `repo.xml` carries the archive's address and SHA-1. A pre-release leaves `repo.xml` alone, so no server is offered it. Never edit that file by hand.
 
 ## Doing a release
 
@@ -75,5 +75,5 @@ Prefer this path over hand-editing versions: doing it manually risks the mirrors
 - [ ] Tag `vX.Y.Z` matches `versionName` (else `android.yml` fails).
 - [ ] Release cut via the workflow, reviewed as a draft, then published.
 - [ ] Signed APK attached (signing secrets present) — verify on the release.
-- [ ] `LyrionDashboard-X.Y.Z.zip` and `repo.xml` attached.
+- [ ] `LyrionDashboard-X.Y.Z.zip` attached, and `repo.xml` on `master` at the new version (unless a pre-release).
 - [ ] Image pushed to GHCR for both architectures, with the `X.Y.Z`, `X.Y` and `latest` tags (`X.Y.Z` alone for a pre-release).

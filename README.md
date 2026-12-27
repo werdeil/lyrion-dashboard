@@ -45,10 +45,10 @@ Left to right, click any of them for the full-size image: the enlarged cover, th
 
 ### As a Lyrion plugin (recommended)
 
-The simplest way: the dashboard runs inside Lyrion 8.5 or later, with nothing else to install. In Lyrion's plugin settings, add this repository, then tick **Lyrion Dashboard**:
+The simplest way: the dashboard runs inside Lyrion 8.5 or later, with nothing else to install. In Lyrion, under *Settings → Plugins → Additional Repositories*, add this address, then install **Lyrion Dashboard** from the plugin list and restart Lyrion:
 
 ```
-https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml
+https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml
 ```
 
 The page is then at `http://your-server:9000/dashboard/`. Details, differences and moving from Docker: see the [plugin](plugin/README.md) page.
