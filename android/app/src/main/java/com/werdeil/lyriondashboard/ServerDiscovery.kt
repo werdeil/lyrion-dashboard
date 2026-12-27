@@ -18,7 +18,9 @@ import java.net.SocketTimeoutException
  */
 object ServerDiscovery {
 
-    data class Server(val host: String, val name: String)
+    data class Server(val host: String, val name: String, val httpPort: Int)
+
+    const val DEFAULT_HTTP_PORT = 9000
 
     private const val DISCOVERY_PORT = 3483
     private const val TOTAL_TIMEOUT_MS = 2500L
@@ -107,6 +109,7 @@ object ServerDiscovery {
             return null
         }
         var name: String? = null
+        var httpPort: Int? = null
         var i = 1
         while (i + 5 <= length) {
             val tag = String(data, i, 4, Charsets.US_ASCII)
@@ -114,12 +117,14 @@ object ServerDiscovery {
             if (i + 5 + valueLength > length) {
                 break
             }
-            if (tag == "NAME") {
-                name = String(data, i + 5, valueLength, Charsets.UTF_8)
+            val value = String(data, i + 5, valueLength, Charsets.UTF_8)
+            when (tag) {
+                "NAME" -> name = value
+                "JSON" -> httpPort = value.toIntOrNull()
             }
             i += 5 + valueLength
         }
         val host = packet.address.hostAddress ?: return null
-        return Server(host, name ?: host)
+        return Server(host, name ?: host, httpPort ?: DEFAULT_HTTP_PORT)
     }
 }

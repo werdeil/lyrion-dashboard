@@ -1,6 +1,6 @@
 # Lyrion Dashboard — Android app
 
-A thin Android WebView wrapper around the Lyrion Dashboard app, following the same principle as [lms-material-app](https://github.com/CDrummond/lms-material-app): the whole UI lives in the web page served by the Flask app, the Android app only provides the native shell.
+A thin Android WebView wrapper around the Lyrion Dashboard app, following the same principle as [lms-material-app](https://github.com/CDrummond/lms-material-app): the whole UI lives in the web page served by the [Lyrion plugin](../plugin/README.md) or the Flask app, the Android app only provides the native shell.
 
 <img src="../docs/screenshots/dashboard-app.png" alt="Android app" width="240">
 
@@ -13,9 +13,11 @@ Or install the signed APK attached to a [GitHub release](https://github.com/werd
 ## Features
 
 - Full screen WebView loading the dashboard
-- Settings screen (server URL, keep screen on); a URL is saved, and loaded, only if `/health` identifies Lyrion Dashboard (`"app": "lyrion-dashboard"`, so the dashboard must be at least as recent as the app), so the Lyrion server itself (port 9000) or any other site is refused
-- Automatic discovery of the Lyrion Music Server on the local network (UDP broadcast on port 3483, the standard LMS discovery protocol); the suggested URL assumes Lyrion Dashboard runs on the same host on port 1111. Note: discovery cannot work while a VPN is active on the phone (UDP broadcasts do not cross the tunnel) — disable the VPN during discovery or enter the URL manually
+- Settings screen (server URL, keep screen on); a URL is saved, and loaded, only if `/health` identifies Lyrion Dashboard (`"app": "lyrion-dashboard"`, so the dashboard must be at least as recent as the app), so any other site is refused; given the address of the Lyrion server itself, the app looks for the plugin there
+- Automatic discovery of the Lyrion Music Server on the local network (UDP broadcast on port 3483, the standard LMS discovery protocol); the app then looks for the dashboard on that host, first as a plugin (`/dashboard/` on Lyrion's port), then as a container on port 1111. Note: discovery cannot work while a VPN is active on the phone (UDP broadcasts do not cross the tunnel) — disable the VPN during discovery or enter the URL manually
 - Keeps the screen on while the dashboard is displayed (configurable)
+- Asks for the username and password of a protected Lyrion server; they stay on the device and out of its backups
+- Moves to the plugin by itself when the container it used on the same host is gone
 - Works over plain HTTP on the local network (cleartext traffic allowed)
 - App menu (Settings / Reload / Quit) opened from the ⋮ button in the dashboard header; the back button/gesture simply leaves the app
 - Pull down from anywhere on the page, once at its top, to reload the dashboard; with the card full screen or the phone in landscape, only from the cover/title/artist area, as the lyrics scroll there
@@ -23,7 +25,7 @@ Or install the signed APK attached to a [GitHub release](https://github.com/werd
 ## Requirements
 
 - Android 8.0 (API 26) or newer
-- A running Lyrion Dashboard instance reachable from the phone
+- Lyrion Dashboard installed on your side and reachable from the phone: as a [plugin of your Lyrion server](../plugin/README.md), or as a Docker container
 
 ## Building
 

@@ -11,7 +11,7 @@ description: >-
 
 # Android app (WebView wrapper)
 
-The Android app is a **thin native shell**: the whole UI is the web dashboard served by the Flask app, loaded in a full-screen WebView. Same principle as [lms-material-app](https://github.com/CDrummond/lms-material-app). Don't rebuild dashboard UI natively — if a feature belongs on screen, it belongs in the web page; the app only provides shell concerns (window, settings, discovery, a native bridge).
+The Android app is a **thin native shell**: the whole UI is the web dashboard served by the Lyrion plugin or the Flask app, loaded in a full-screen WebView. Same principle as [lms-material-app](https://github.com/CDrummond/lms-material-app). Don't rebuild dashboard UI natively — if a feature belongs on screen, it belongs in the web page; the app only provides shell concerns (window, settings, discovery, a native bridge).
 
 Everything lives under `android/`. Package `com.werdeil.lyriondashboard`, Kotlin, Gradle KTS, `minSdk = 26` (Android 8.0), `targetSdk = 35`, `compileSdk = 37`, Java/JVM 17.
 
@@ -54,9 +54,11 @@ CI is `.github/workflows/android.yml`: on every push touching `android/**` it ru
 
 ## Auto-discovery
 
-`ServerDiscovery` finds the Lyrion server via **UDP broadcast on port 3483** (the standard LMS discovery protocol) and suggests `http://<host>:1111` (assumes the dashboard runs on the same host). Caveat baked into the UX: discovery can't cross a VPN tunnel, so the settings screen lets the user enter the URL manually. Cleartext HTTP is allowed (LAN-only app).
+`ServerDiscovery` finds the Lyrion server via **UDP broadcast on port 3483** (the standard LMS discovery protocol) and reads Lyrion's web port from the answer. `DashboardProbe.addressesFor` then lists where the dashboard may be on that host, the plugin (`/dashboard/` on Lyrion's port) before the container (port 1111), and the first that passes the probe is saved. Caveat baked into the UX: discovery can't cross a VPN tunnel, so the settings screen lets the user enter the URL manually. Cleartext HTTP is allowed (LAN-only app).
 
 ## Dashboard-only URL
+
+The same list serves an address the user typed, which is often Lyrion's own, and the saved one: a container that no longer answers is replaced by the plugin on the same host. A Lyrion protected by a password answers 401: the settings screen asks for the account, kept in its own `login` preferences file, which the backup rules leave out. With the plugin, Lyrion and Material share the dashboard's origin, so `isWithin` compares the path too when deciding what stays in the WebView.
 
 `DashboardProbe` recognizes the dashboard by its `/health` JSON body carrying `"status": "ok"` and `"app": "lyrion-dashboard"` (asserted in `tests/test_health.py`), so that field is a contract with the app: a dashboard older than the field is refused like any other site, and renaming it breaks every installed app. The settings screen saves a URL — typed or discovered — only once the probe passes, and `MainActivity` probes again before every load, which also catches a URL saved by an older version; a non-dashboard URL shows `error_not_dashboard` instead of the page. An unreachable server is refused too: nothing can be confirmed.
 

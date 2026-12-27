@@ -2,12 +2,14 @@ package com.werdeil.lyriondashboard
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.webkit.HttpAuthHandler
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -15,6 +17,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import java.util.concurrent.Executors
 
@@ -63,6 +66,23 @@ class MainActivity : AppCompatActivity() {
                 }
                 openExternal(url.toString())
                 return true
+            }
+
+            override fun onReceivedHttpAuthRequest(
+                view: WebView?,
+                handler: HttpAuthHandler?,
+                host: String?,
+                realm: String?
+            ) {
+                val credentials = savedCredentials(this@MainActivity)
+                val dashboardHost = serverUrl()?.let { Uri.parse(it).host }
+                // False once the server has refused them.
+                val untried = handler?.useHttpAuthUsernamePassword() == true
+                if (untried && credentials != null && host == dashboardHost) {
+                    handler?.proceed(credentials.username, credentials.password)
+                } else {
+                    handler?.cancel()
+                }
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -134,22 +154,33 @@ class MainActivity : AppCompatActivity() {
         return DashboardProbe.normalize(raw)
     }
 
-    /** Loads [url] only once its /health shows it is a Lyrion Dashboard. */
+    /** Loads the dashboard at [url], or where it moved to, only once its /health shows it is one. */
     private fun loadDashboard(url: String) {
         loadedUrl = url
         probeExecutor.execute {
-            val result = DashboardProbe.check(url)
+            val finding = DashboardProbe.find(DashboardProbe.addressesFor(url), savedCredentials(this))
             runOnUiThread {
                 if (isDestroyed || url != loadedUrl) {
                     return@runOnUiThread
                 }
-                when (result) {
-                    DashboardProbe.Result.DASHBOARD -> webView.loadUrl(url)
+                when (finding.result) {
+                    DashboardProbe.Result.DASHBOARD -> {
+                        if (finding.url != url) {
+                            saveServerUrl(finding.url)
+                        }
+                        loadedUrl = finding.url
+                        webView.loadUrl(finding.url)
+                    }
+                    DashboardProbe.Result.LOGIN_REQUIRED -> blockLoad(R.string.error_login)
                     DashboardProbe.Result.NOT_DASHBOARD -> blockLoad(R.string.error_not_dashboard)
                     DashboardProbe.Result.UNREACHABLE -> blockLoad(R.string.error_cannot_connect)
                 }
             }
         }
+    }
+
+    private fun saveServerUrl(url: String) {
+        PreferenceManager.getDefaultSharedPreferences(this).edit { putString(PREF_SERVER_URL, url) }
     }
 
     private fun blockLoad(messageRes: Int) {
@@ -213,9 +244,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isDashboardUrl(url: Uri): Boolean {
         val dashboard = Uri.parse(serverUrl() ?: return false)
-        return url.scheme == dashboard.scheme &&
-            url.host == dashboard.host &&
-            url.port == dashboard.port
+        return DashboardProbe.isWithin(url, dashboard)
     }
 
     /**
@@ -249,9 +278,28 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val PREF_SERVER_URL = "server_url"
         const val PREF_KEEP_SCREEN_ON = "keep_screen_on"
+
+        /** Named in the backup rules, which leave it out. */
+        private const val LOGIN_FILE = "login"
+        private const val PREF_USERNAME = "username"
+        private const val PREF_PASSWORD = "password"
         private const val BLANK_URL = "about:blank"
 
         /** Set by the settings screen's reload action to force a page reload. */
         var pendingReload = false
+
+        fun savedCredentials(context: Context): Credentials? {
+            val prefs = context.getSharedPreferences(LOGIN_FILE, Context.MODE_PRIVATE)
+            val username = prefs.getString(PREF_USERNAME, null) ?: return null
+            return Credentials(username, prefs.getString(PREF_PASSWORD, null).orEmpty())
+        }
+
+        /** Replaces the saved account, or forgets it when [credentials] is null. */
+        fun saveCredentials(context: Context, credentials: Credentials?) {
+            context.getSharedPreferences(LOGIN_FILE, Context.MODE_PRIVATE).edit {
+                putString(PREF_USERNAME, credentials?.username)
+                putString(PREF_PASSWORD, credentials?.password)
+            }
+        }
     }
 }
