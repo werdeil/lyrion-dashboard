@@ -9,7 +9,7 @@ All code lives in `plugin/src/`, assembled into `plugin/dist/LyrionDashboard/` b
 | Module | Entry points |
 |---|---|
 | `Routes.pm` | `init`: registers one raw handler on `^/dashboard(/|$)`, dispatches, sets security headers |
-| `NowPlaying.pm` | `init`, `shutdown`, `active($class, $selectedId)` returns the `/now-playing.json` hashref without `lyrics`, `remoteCoverLocation($class)` |
+| `NowPlaying.pm` | `init`, `shutdown`, `active($class, $selectedId)` returns the `/now-playing.json` hashref without `lyrics`, `remoteCoverLocation($class, $playerId)` |
 | `Library.pm` | `init`, `shutdown`, `trackLyrics($class,$id)` string/undef, `trackStats($class,$id)` hashref/undef, `recentCovers($class,$limit)`, `randomCovers($class,$limit)` arrayrefs, `stats($class,$cb)` calls `$cb->($hashref)`, or `$cb->(undef)` on failure |
 | `Lyrics.pm` (+ `Lyrics/*.pm`) | `fetch($class,\%args,$cb)` with args track_id, artist, title, album, duration, force; `$cb->(\%result)` as `fetch_lyrics` returns |
 | `RateLimit.pm` | port of `services/ratelimit.py` |

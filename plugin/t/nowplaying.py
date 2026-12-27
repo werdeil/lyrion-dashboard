@@ -252,9 +252,9 @@ class NowPlayingParity(unittest.TestCase):
             self.assertAlmostEqual(shown, self.rpc(player, "status", "-", 1)["time"], delta=0.05)
             time.sleep(0.4)
 
-    def cover_location(self):
+    def cover_location(self, player=""):
         try:
-            _UNFOLLOWED.open(f"{self.lyrion}/dashboard/cover/remote.jpg", timeout=10)
+            _UNFOLLOWED.open(f"{self.lyrion}/dashboard/cover/remote.jpg?player={player}", timeout=10)
         except urllib.error.HTTPError as error:
             return error.headers.get("Location")
         return None
@@ -287,6 +287,9 @@ class NowPlayingParity(unittest.TestCase):
                 url = urllib.parse.urljoin(f"{self.lyrion}/dashboard/cover/remote.jpg", location)
                 with _UNFOLLOWED.open(url, timeout=10) as image:
                     self.assertTrue(image.headers["Content-Type"].startswith("image/"))
+
+        self.assertEqual(self.cover_location(self.p1), self.cover_location())
+        self.assertIsNone(self.cover_location(self.p2))
 
 
 if __name__ == "__main__":

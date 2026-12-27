@@ -36,6 +36,11 @@ REFRESH_COOLDOWN = Cooldown(interval=5)
 THROTTLED_RESULT = {"lyrics": None, "synced": None, "source": "none", "throttled": True}
 
 
+def _requested_player():
+    player = request.args.get("player")
+    return player if player and PLAYER_ID_RE.fullmatch(player) else None
+
+
 @nowplaying_bp.route("/")
 def index():
     stats = get_stats()
@@ -58,10 +63,7 @@ def now_playing_json():
     pins a player while it keeps playing, else the automatic selection applies;
     a malformed id is ignored.
     """
-    selected = request.args.get("player")
-    if selected and not PLAYER_ID_RE.fullmatch(selected):
-        selected = None
-    now = get_active_now_playing(selected_id=selected)
+    now = get_active_now_playing(selected_id=_requested_player())
     track_key = "|".join(
         str(now.get(f)) if now.get(f) is not None else ""
         for f in ("track_id", "title", "artist", "album")
@@ -95,9 +97,14 @@ def cover_remote():
     (Deezer, Spotify, radio, ...), same-origin like /cover/<id>.jpg.
 
     Looked up server-side from Lyrion instead of taking a URL from the
-    client, so this can't be used as an open image proxy.
+    client, so this can't be used as an open image proxy. ?player={id} names the
+    player on screen, 404 once it is no longer active; without it, or with a
+    malformed id, the automatic selection applies.
     """
-    now = get_active_now_playing()
+    player = _requested_player()
+    now = get_active_now_playing(selected_id=player)
+    if player and not now["selection_active"]:
+        abort(404)
     artwork_url = now.get("artwork_url")
     if not artwork_url:
         abort(404)

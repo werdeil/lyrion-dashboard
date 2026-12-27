@@ -10,7 +10,7 @@
 | GET | `/stats.json` | Library statistics (JSON) |
 | GET | `/now-playing.json` | Live state of the playing (or briefly paused) track, auto-detected (JSON) |
 | GET | `/cover/{coverid}.jpg` | Proxies an album cover from Lyrion, same-origin |
-| GET | `/cover/remote.jpg` | Proxies the artwork of the currently playing remote/streaming track |
+| GET | `/cover/remote.jpg?player={id}` | Proxies the artwork of the remote/streaming track on that player; without `player`, on the one detected automatically |
 | GET | `/mosaic-covers.json` | Album cover ids for the empty-state mosaic, recently played first (JSON) |
 | GET | `/recent-covers.json` | Recently played album cover ids, newest first (JSON) |
 | GET | `/track-stats.json?track_id={id}` | Play count, skips, last played and date added of a library track, with the server's clock (JSON); 404 for a track that is not a local file |

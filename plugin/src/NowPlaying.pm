@@ -85,17 +85,20 @@ sub active {
 	};
 }
 
-=head2 remoteCoverLocation( $class )
+=head2 remoteCoverLocation( $class, $playerId )
 
-Location of the automatically selected player's remote artwork, relative to
-C</dashboard/cover/> and always on this server; undef when it has none.
+Location of a player's remote artwork, relative to C</dashboard/cover/> and always
+on this server; undef when it has none or is no longer active. Without
+C<$playerId> the automatic selection applies.
 
 =cut
 
 sub remoteCoverLocation {
-	my ($class) = @_;
+	my ($class, $playerId) = @_;
 
-	my $chosen = _autoSelect(_activePlayers()) || return;
+	my $active = _activePlayers();
+	my ($chosen) = defined $playerId ? grep { $_->{id} eq $playerId } @$active : _autoSelect($active);
+	return if !$chosen;
 	my $url    = $chosen->{track}->{artwork_url};
 	return if !_filled($url);
 

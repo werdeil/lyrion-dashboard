@@ -170,13 +170,16 @@ sub _health {
 	});
 }
 
+sub _requestedPlayer {
+	my ($params) = @_;
+	my $player = $params->{player};
+	return defined $player && $player =~ /^[0-9A-Fa-f:.\-]{1,64}\z/ ? $player : undef;
+}
+
 sub _nowPlaying {
 	my ($httpClient, $response, $params) = @_;
 
-	my $selected = $params->{player};
-	undef $selected if defined $selected && $selected !~ /^[0-9A-Fa-f:.\-]{1,64}\z/;
-
-	my $now = Plugins::LyrionDashboard::NowPlaying->active($selected);
+	my $now = Plugins::LyrionDashboard::NowPlaying->active(_requestedPlayer($params));
 	# Joined from copies: before Perl 5.36, stringifying a number makes JSON::XS quote it.
 	my $key = join '|', map { my $value = $now->{$_}; defined $value ? $value : '' } qw(track_id title artist album);
 	if (!defined $params->{known} || $params->{known} ne $key) {
@@ -195,9 +198,9 @@ sub _cover {
 }
 
 sub _remoteCover {
-	my ($httpClient, $response) = @_;
+	my ($httpClient, $response, $params) = @_;
 
-	my $location = Plugins::LyrionDashboard::NowPlaying->remoteCoverLocation;
+	my $location = Plugins::LyrionDashboard::NowPlaying->remoteCoverLocation(_requestedPlayer($params));
 	return _notFound($httpClient, $response) if !$location;
 	return _redirect($httpClient, $response, $location, RC_FOUND, IMMUTABLE_FOR_A_DAY);
 }

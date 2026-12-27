@@ -1613,7 +1613,8 @@ function render(data) {
         currentTrack = data;
         // COVER_SIZE is the /cover route's cap; remote artwork has no resize form.
         el.cover.src = data.artwork_url
-            ? 'cover/remote.jpg?t=' + encodeURIComponent(trackKey)
+            ? 'cover/remote.jpg?player=' + encodeURIComponent(data.player_id) +
+                '&t=' + encodeURIComponent(trackKey)
             : 'cover/' + (data.coverid || 0) + '.jpg?size=' + COVER_SIZE;
         loadRecent();
         showTrackStatsFor(data.track_id);
