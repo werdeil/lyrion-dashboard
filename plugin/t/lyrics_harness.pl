@@ -18,7 +18,7 @@ BEGIN {
 	$_ = rel2abs($_) for $LIB, $PLUGIN;
 	$FindBin::Bin = $LIB;
 	my %constants = (
-		SCANNER => 0, RESIZER => 0, ISWINDOWS => 0, ISMAC => 0, TRANSCODING => 0, PERFMON => 0, DEBUGLOG => 1, INFOLOG => 1,
+		SCANNER => 0, RESIZER => 0, ISACTIVEPERL => 0, ISWINDOWS => 0, ISMAC => 0, TRANSCODING => 0, PERFMON => 0, DEBUGLOG => 1, INFOLOG => 1,
 		STATISTICS => 0, SB1SLIMP3SYNC => 0, WEBUI => 1, NOMYSB => 1, LOCALFILE => 0, NOBROWSECACHE => 1, SLIM_SERVICE => 0,
 	);
 	no strict 'refs';

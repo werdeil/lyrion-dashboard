@@ -94,7 +94,7 @@ The UI is fully bilingual. `i18n.py` is the single source of truth for UI string
 
 ### Lyrion plugin (`plugin/`)
 
-A Perl port of the app that runs inside Lyrion 9.2+, serving the same page at `/dashboard/`. The Flask app is its specification: `static/`, `i18n.py` and `templates/nowplaying.html` are shared through `plugin/build.py`, and a change to a JSON endpoint, a statistic or the lyrics rules has to land on both sides. Nothing there may block Lyrion's single event loop. **See `plugin/DEVELOPMENT.md`.**
+A Perl port of the app that runs inside Lyrion 8.5+, serving the same page at `/dashboard/`. The Flask app is its specification: `static/`, `i18n.py` and `templates/nowplaying.html` are shared through `plugin/build.py`, and a change to a JSON endpoint, a statistic or the lyrics rules has to land on both sides. Nothing there may block Lyrion's single event loop. **See `plugin/DEVELOPMENT.md`.**
 
 ## Code style & comments
 

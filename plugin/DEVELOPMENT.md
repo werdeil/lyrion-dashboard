@@ -32,6 +32,10 @@ Page and API live under `/dashboard/`; `/dashboard` redirects there. Static file
 - Remote covers are resized to fit 512 px by Lyrion.
 - `artwork_url` of a remote track may differ in host part; `/cover/remote.jpg` still serves the image same-origin.
 
+## Supported versions
+
+Lyrion 8.5 to 9.2. In 8.4 the asynchronous HTTP client does not hand over the status of a refused request, so a 404 from a lyrics provider cannot be told from an outage. Lyrion 8.5 has no disc subtitle.
+
 ## Build and test
 
 ```bash

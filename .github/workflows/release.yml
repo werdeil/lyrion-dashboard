@@ -2,8 +2,8 @@ name: Release
 
 # Manually cut a new release: bump the Android version, tag it, and open a
 # draft GitHub release with auto-generated notes. Publishing that draft fires
-# android.yml and docker.yml (release: published), which build and attach the
-# signed APK and push the image to GHCR.
+# android.yml, docker.yml and plugin.yml (release: published), which build and
+# attach the signed APK, push the image to GHCR and attach the Lyrion plugin.
 on:
   workflow_dispatch:
     inputs:
@@ -69,6 +69,13 @@ jobs:
           # in sync with the Android versionName.
           printf '%s\n' "$VERSION" > VERSION
 
+          manifest="plugin/src/install.xml"
+          sed -i -E "s#<version>[^<]+</version>#<version>${VERSION}</version>#" "$manifest"
+          grep -q "<version>${VERSION}</version>" "$manifest" || {
+            echo "::error::No version applied to $manifest — check its format"
+            exit 1
+          }
+
           echo "Set versionName=$VERSION, versionCode=$version_code"
           grep -nE "versionCode|versionName" "$gradle"
 
@@ -99,7 +106,7 @@ jobs:
             echo "## Draft release v$VERSION created :rocket:"
             echo
             echo "Review the auto-generated notes and **Publish** the release."
-            echo "Publishing triggers \`android.yml\` (signed APK) and \`docker.yml\` (GHCR image)."
+            echo "Publishing triggers \`android.yml\` (signed APK), \`docker.yml\` (GHCR image) and \`plugin.yml\` (Lyrion plugin)."
             echo
             gh release view "v$VERSION" --json url --jq .url
           } >> "$GITHUB_STEP_SUMMARY"

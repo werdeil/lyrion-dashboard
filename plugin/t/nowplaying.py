@@ -80,6 +80,7 @@ class NowPlayingParity(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.p1, cls.p2 = sorted(p["playerid"] for p in cls.rpc("", "players", 0, 10)["players_loop"])[:2]
+        cls.version = cls.rpc("", "serverstatus", 0, 1)["version"]
         cls.albums = {a["album"]: a["id"] for a in cls.rpc("", "albums", 0, 99, "tags:l")["albums_loop"]}
 
     @classmethod
@@ -167,7 +168,8 @@ class NowPlayingParity(unittest.TestCase):
                 answer = self.compare()
                 if album == "Album 00":
                     self.assertIsNone(answer["year"])
-                if album == "Album 21":
+                # Lyrion 8.5 has no disc subtitle.
+                if album == "Album 21" and not self.version.startswith("8."):
                     self.assertEqual(answer["disc_title"], "Bonus disc")
 
     def test_volume_and_mute(self):

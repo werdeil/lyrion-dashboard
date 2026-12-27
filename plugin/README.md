@@ -2,13 +2,15 @@
 
 # Lyrion plugin
 
-The dashboard as a plugin of [Lyrion Music Server](https://github.com/LMS-Community/slimserver) 9.2 or later: the same page, served by Lyrion itself at `http://your-server:9000/dashboard/`. No container, no volume to mount, no server address to set.
+The dashboard as a plugin of [Lyrion Music Server](https://github.com/LMS-Community/slimserver) 8.5 or later: the same page, served by Lyrion itself at `http://your-server:9000/dashboard/`. No container, no volume to mount, no server address to set.
 
 ## Installation
 
-1. Build the archive with `python plugin/build.py --zip`, from the root of the repository.
-2. Unzip it into a `LyrionDashboard` folder inside `InstalledPlugins/Plugins/`, under Lyrion's cache directory (`/var/lib/squeezeboxserver/cache` on Debian and Raspberry Pi OS). The files must be readable by the user Lyrion runs as.
-3. Restart Lyrion, then open the dashboard from the Extras menu.
+1. In Lyrion's settings, on the plugin management page, add `https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml` to the additional repositories and save.
+2. Tick **Lyrion Dashboard** in the list, save, and restart Lyrion when it asks.
+3. Open the dashboard from the Extras menu, or at `http://your-server:9000/dashboard/`.
+
+Updates then come with Lyrion's own plugin updates. Without access to GitHub from the server, unzip the `LyrionDashboard-X.Y.Z.zip` of a [release](https://github.com/werdeil/lyrion-dashboard/releases) into a `LyrionDashboard` folder inside `InstalledPlugins/Plugins/`, under Lyrion's cache directory, and restart Lyrion.
 
 ## Settings
 
@@ -25,7 +27,32 @@ Logs go to Lyrion's own log, under `plugin.lyriondashboard`.
 - Lyrics come from the library, LRCLIB and NetEase; Musixmatch and Genius are not included.
 - There is no `/files/` server.
 - The page is up only while Lyrion is, and shares its password if one is set.
-- The Android app does not discover the plugin: enter `http://your-server:9000/dashboard/` as the address yourself.
+
+## Moving from Docker
+
+Nothing has to be exported: the dashboard only reads Lyrion's data, so the plugin shows the same figures from the start. Both can run side by side while you compare them.
+
+1. Install the plugin and open it.
+2. Set again what your `docker-compose.yml` changed:
+
+| Docker variable | In the plugin |
+|---|---|
+| `LYRION_HOST`, `LYRION_DATA_DIR`, `DB_DIR`, `DB_PERSIST_DIR` | Not needed |
+| `PLAY_COUNTS_SOURCE` | **Play counts** setting |
+| `LYRICS_PROVIDERS` | **Web lyrics** setting |
+| `LRCLIB_TIMEOUT`, `PAUSE_TIMEOUT` | Settings of the same name |
+| `TZ` | Lyrion's own time zone |
+| `LOG_LEVEL` | Lyrion's logging settings, `plugin.lyriondashboard` |
+| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR`, `LYRICS_VERIFY_DURATION_TOLERANCE` | No equivalent |
+
+3. Point your bookmarks and widgets at the new address: `http://your-server:1111/stats.json` becomes `http://your-server:9000/dashboard/stats.json`.
+4. Stop the container with `docker compose down`.
+
+The Android app, from version 1.0.0, moves to the plugin by itself once the container no longer answers, when both ran on the same machine. The browser remembers the chosen player and the lyrics you hid per address, so those two start afresh.
+
+Keep Docker if you rely on Musixmatch, Genius or `/files/`, or want the dashboard on another machine than Lyrion.
+
+## Statistics on a large library
 
 Library statistics are computed in small slices, so that Lyrion keeps serving the players meanwhile. On a large library the first figures can take a few seconds to show after a restart.
 

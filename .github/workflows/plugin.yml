@@ -1,0 +1,98 @@
+name: Lyrion plugin
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths: &paths
+      - "plugin/**"
+      - "services/**"
+      - "static/**"
+      - "templates/**"
+      - "i18n.py"
+      - ".github/workflows/plugin.yml"
+  pull_request:
+    paths: *paths
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Compare with the Flask app (Lyrion ${{ matrix.lyrion }})
+    # Lyrion bundles its compiled Perl modules per Perl version: this image has 5.38.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        lyrion: ["8.5", "9.2"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: LMS-Community/slimserver
+          ref: public/${{ matrix.lyrion }}
+          path: lyrion
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Page, language and settings
+        run: python plugin/t/page_test.py
+        env:
+          LYRION_SOURCE: ${{ github.workspace }}/lyrion
+
+      - name: Library statistics
+        run: python plugin/t/library_test.py
+        env:
+          LYRION_SOURCE: ${{ github.workspace }}/lyrion
+
+      - name: Lyrics
+        run: python plugin/t/lyrics_compare.py
+        env:
+          LYRION_SRC: ${{ github.workspace }}/lyrion
+
+      - name: Build the archive
+        run: python plugin/build.py --zip
+
+  publish:
+    name: Attach the plugin to the release
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Check that the release tag matches the plugin version
+        run: |
+          grep -q "<version>${TAG#v}</version>" plugin/src/install.xml || {
+            echo "::error::Release tag $TAG does not match the version in plugin/src/install.xml"
+            exit 1
+          }
+
+      # Lyrion servers follow repo.xml through releases/latest/download, so its name must not change.
+      - name: Build and attach the archive and its repository file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="LyrionDashboard-${TAG#v}.zip"
+          python plugin/build.py --repo-xml "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$archive"
+          gh release upload "$TAG" "plugin/dist/$archive" plugin/dist/repo.xml --clobber

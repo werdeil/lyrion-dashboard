@@ -38,12 +38,22 @@ De gauche à droite, cliquez pour la version pleine taille : la pochette agrandi
 ## Prérequis
 
 - Un serveur Lyrion Music Server accessible
-- Docker et Docker Compose
+- Lyrion 8.5 ou plus récent pour le plugin, ou Docker et Docker Compose pour le conteneur
 - Conseillé : le plugin [Alternative Play Count](https://github.com/AF-1/lms-alternativeplaycount) sur Lyrion. Sans lui, le tableau de bord lit les compteurs d'écoute de Lyrion : le nombre de sauts disparaît des statistiques et, comme Lyrion met aussi à jour la date de dernière écoute sur un saut, un album seulement zappé peut apparaître dans les dernières écoutes. Avec l'historique d'écoute du plugin activé (son réglage par défaut), les chiffres sur 30 jours et 12 mois comptent des écoutes — un minimum, marqué ≥, tant que l'historique est plus jeune que la période, puisque le plugin ne l'enregistre que depuis sa version de mars 2026 ; sinon, ils comptent les morceaux écoutés sur la période.
 
 ## Installation
 
-### Avec Docker (recommandé)
+### En plugin Lyrion (recommandé)
+
+Le plus simple : le dashboard tourne dans Lyrion 8.5 ou plus récent, sans rien d'autre à installer. Dans les réglages des plugins de Lyrion, ajoutez ce dépôt, puis cochez **Lyrion Dashboard** :
+
+```
+https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml
+```
+
+La page est ensuite sur `http://votre-serveur:9000/dashboard/`. Détails, différences et migration depuis Docker : voir la page [Plugin](plugin/README.fr.md).
+
+### Avec Docker
 
 Récupérez [`docker-compose.yml`](docker-compose.yml), renseignez-y l'URL de votre Lyrion et le chemin de son répertoire de données, puis lancez-le :
 

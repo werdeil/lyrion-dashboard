@@ -38,12 +38,22 @@ Left to right, click any of them for the full-size image: the enlarged cover, th
 ## Requirements
 
 - An accessible Lyrion Music Server
-- Docker and Docker Compose
+- Lyrion 8.5 or later for the plugin, or Docker and Docker Compose for the container
 - Recommended: the [Alternative Play Count](https://github.com/AF-1/lms-alternativeplaycount) plugin on Lyrion. Without it the dashboard reads Lyrion's own play counters instead: the skip count disappears from the statistics, and since Lyrion bumps a track's last-played time on a skip too, an album that was only skipped past can surface in the recent plays. With the plugin's play history on (its default), the 30-day and 12-month figures count plays — shown as a minimum, marked ≥, while the history is younger than the period, since the plugin only records it from its March 2026 release on; otherwise they count the tracks played in the period.
 
 ## Installation
 
-### With Docker (recommended)
+### As a Lyrion plugin (recommended)
+
+The simplest way: the dashboard runs inside Lyrion 8.5 or later, with nothing else to install. In Lyrion's plugin settings, add this repository, then tick **Lyrion Dashboard**:
+
+```
+https://github.com/werdeil/lyrion-dashboard/releases/latest/download/repo.xml
+```
+
+The page is then at `http://your-server:9000/dashboard/`. Details, differences and moving from Docker: see the [plugin](plugin/README.md) page.
+
+### With Docker
 
 Fetch [`docker-compose.yml`](docker-compose.yml), set your Lyrion URL and the path to its data directory in it, then start it:
 

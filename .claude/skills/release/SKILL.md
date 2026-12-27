@@ -3,7 +3,7 @@ name: release
 description: >-
   Cut a release of the Lyrion Dashboard. Use this whenever a task is about
   shipping a new version — bumping the version, tagging, the Release workflow,
-  or how the Android APK and the Docker image get built and published. Covers
+  or how the Android APK, the Docker image and the Lyrion plugin get built and published. Covers
   the single source of truth for the version, the manual `Release` → publish →
   `android.yml` + `docker.yml` chain, the versionCode packing, and the F-Droid
   constraint that keeps versions static in source. Reach for it before touching `VERSION`, `release.yml`, or
@@ -14,13 +14,14 @@ description: >-
 
 Releases are **cut manually** from the GitHub UI, not on every merge. The flow is deliberately two-step: a workflow prepares a *draft*, a human publishes it, and publishing triggers the APK build and the image push.
 
-## The version, and its two mirrors
+## The version, and its mirrors
 
-The semantic version lives in **three** places that must agree, and the release workflow is what keeps them in sync:
+The semantic version lives in **four** places that must agree, and the release workflow is what keeps them in sync:
 
 1. `VERSION` (repo root) — the **single source of truth** for the web app. `config.py` reads it at import and exposes it on `/health`.
 2. `android/app/build.gradle.kts` — `versionName` (the semver) and `versionCode` (an integer). These are **static literals on purpose**: F-Droid builds from the source at the tag and parses them from this file, so they must be committed, not computed at build time.
-3. The git tag `vX.Y.Z`.
+3. `plugin/src/install.xml` — the Lyrion plugin's `version`, which Lyrion compares to offer an update.
+4. The git tag `vX.Y.Z`.
 
 `versionCode` packs the semver as **`X*10000 + Y*100 + Z`** (e.g. `0.2.1` → `201`, `1.0.0` → `10000`). Keep that formula — the Release workflow and the gradle comment both rely on it.
 
@@ -29,7 +30,7 @@ The semantic version lives in **three** places that must agree, and the release 
 Triggered by `workflow_dispatch` with inputs `version` (X.Y.Z, no leading `v`) and `prerelease`. It:
 
 1. Validates the version is semver and the tag doesn't already exist.
-2. Bumps `versionCode`/`versionName` in `build.gradle.kts` (via `sed`, failing loudly if nothing changed) and writes `VERSION`.
+2. Bumps `versionCode`/`versionName` in `build.gradle.kts` (via `sed`, failing loudly if nothing changed) and in `plugin/src/install.xml`, and writes `VERSION`.
 3. Commits `chore(release): vX.Y.Z`, tags `vX.Y.Z`, pushes both.
 4. Opens a **draft** GitHub release with auto-generated notes (`--generate-notes`), grouped by PR label into Features (`feat`), Fixes (`fix`), Dependencies and Other changes per `.github/release.yml`.
 
@@ -54,6 +55,10 @@ The same `release: published` event builds the container image and pushes it to 
 
 **No released tag is ever rebuilt**, `latest` included: each is built once from the tagged commit, so a tag always resolves to the code of the release it names, and a base image fix ships with the next release rather than under a tag users already run. A merge to master publishes `dev` from unreleased code — never `latest`. The workflow is two jobs: `verify` builds `linux/amd64` into the runner's own daemon and smoke-tests it against `/health`, and only then does `publish` build the multi-arch image and push it, so a broken build never reaches a tag. A PR touching the `Dockerfile` or `requirements.txt` runs `verify` alone. `linux/arm64` is covered by the build succeeding, not by a run.
 
+## Publishing → the Lyrion plugin (`.github/workflows/plugin.yml`)
+
+The same event compares the plugin with the Flask app on the oldest and newest supported Lyrion, checks the tag against `install.xml`, then attaches `LyrionDashboard-X.Y.Z.zip` and `repo.xml` to the release. Lyrion servers subscribe to `releases/latest/download/repo.xml`, so that asset name must not change, and a pre-release never reaches them.
+
 ## Doing a release
 
 1. Decide the new `X.Y.Z`.
@@ -61,12 +66,14 @@ The same `release: published` event builds the container image and pushes it to 
 3. Review the auto-generated notes on the resulting **draft** release, edit if needed, then **Publish**.
 4. Confirm `android.yml` ran and the signed APK is attached, and that `docker.yml` pushed the image.
 
-Prefer this path over hand-editing versions: doing it manually risks the three mirrors drifting, which the F-Droid coherence guard will reject at release time. If you must bump by hand (e.g. prepping a PR), change **all three** consistently and keep the `versionCode` packing formula.
+Prefer this path over hand-editing versions: doing it manually risks the mirrors drifting, which the F-Droid coherence guard will reject at release time. If you must bump by hand (e.g. prepping a PR), change **all of them** consistently and keep the `versionCode` packing formula.
 
 ## Checklist
 
 - [ ] Version bumped in `VERSION` **and** `versionName`/`versionCode` in `android/app/build.gradle.kts`, with `versionCode = X*10000 + Y*100 + Z`.
+- [ ] `version` bumped in `plugin/src/install.xml`.
 - [ ] Tag `vX.Y.Z` matches `versionName` (else `android.yml` fails).
 - [ ] Release cut via the workflow, reviewed as a draft, then published.
 - [ ] Signed APK attached (signing secrets present) — verify on the release.
+- [ ] `LyrionDashboard-X.Y.Z.zip` and `repo.xml` attached.
 - [ ] Image pushed to GHCR for both architectures, with the `X.Y.Z`, `X.Y` and `latest` tags (`X.Y.Z` alone for a pre-release).
