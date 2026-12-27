@@ -43,7 +43,7 @@ python plugin/build.py --zip                       # plugin/dist/LyrionDashboard
 python plugin/build.py --repo-xml {url of the zip}  # also writes the repo.xml of an extension repository
 ```
 
-`build.py` needs jinja2, which `requirements.txt` brings in. For development, link `plugin/dist/LyrionDashboard` into `InstalledPlugins/Plugins/` under Lyrion's cache directory; Perl changes need a restart of Lyrion.
+`build.py` needs jinja2, which `requirements.txt` brings in. For development, link `plugin/dist/LyrionDashboard` into Lyrion's folder for manual plugins (see the [plugin page](README.md#installation)); Perl changes need a restart of Lyrion.
 
 The offline tests compare the Perl modules with the Python ones and need a checkout of [Lyrion](https://github.com/LMS-Community/slimserver), whose bundled modules they load:
 

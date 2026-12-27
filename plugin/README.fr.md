@@ -10,7 +10,7 @@ Le dashboard sous forme de plugin pour [Lyrion Music Server](https://github.com/
 2. Installez **Lyrion Dashboard** depuis la liste des plugins et redémarrez Lyrion.
 3. Ouvrez le dashboard depuis le menu Extras, ou sur `http://votre-serveur:9000/dashboard/`.
 
-Les mises à jour arrivent ensuite avec celles des plugins de Lyrion. Si le serveur n'a pas accès à GitHub, décompressez le `LyrionDashboard-X.Y.Z.zip` d'une [release](https://github.com/werdeil/lyrion-dashboard/releases) dans un dossier `LyrionDashboard` placé dans `InstalledPlugins/Plugins/`, sous le répertoire de cache de Lyrion, puis redémarrez Lyrion.
+Les mises à jour arrivent ensuite avec celles des plugins de Lyrion. Si le serveur n'a pas accès à GitHub, décompressez le `LyrionDashboard-X.Y.Z.zip` d'une [release](https://github.com/werdeil/lyrion-dashboard/releases) dans un dossier `LyrionDashboard` placé dans le dossier des plugins manuels de Lyrion, puis redémarrez Lyrion : `cache/Plugins/` dans le répertoire de données avec Docker et piCorePlayer, `/usr/share/squeezeboxserver/Plugins/` sur Debian et Raspberry Pi OS. Pas dans `InstalledPlugins/`, d'où Lyrion efface ce qu'il n'a pas installé lui-même.
 
 ## Réglages
 
