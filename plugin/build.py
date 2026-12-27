@@ -1,11 +1,15 @@
 """Assemble the Lyrion plugin into plugin/dist/LyrionDashboard, and zip it with --zip."""
 
 import argparse
+import hashlib
 import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree  # nosec B405 - parses only this repository's install.xml
+
+from jinja2 import Environment, FileSystemLoader
 
 PLUGIN = Path(__file__).resolve().parent
 REPO = PLUGIN.parent
@@ -35,6 +39,45 @@ def _i18n_module(translations):
     return "\n".join(lines)
 
 
+class _Expression:
+    """A Jinja value that prints as the Template Toolkit directive reading it at request time."""
+
+    def __init__(self, path, printer="text"):
+        self._path = path
+        self._printer = printer
+
+    def __getattr__(self, name):
+        return _Expression(f"{self._path}.{name}")
+
+    def __html__(self):
+        return f"[% {self._printer}({self._path}) %]"
+
+    def tojson(self):
+        return _Expression(self._path, "json")
+
+
+def _page_template():
+    """The Flask page as a Template Toolkit template: Jinja renders all that is static
+    (icons, URLs, loops) and leaves a directive for each string, statistic and condition on one."""
+    source = (REPO / "templates" / "nowplaying.html").read_text(encoding="utf-8")
+    source = re.sub(r"{% if not (stats\.\w+) %}", r"[% UNLESS \1 %]", source)
+    source = re.sub(r"{% if (stats\.\w+) %}", r"[% IF \1 %]", source)
+    source = source.replace("{% endif %}", "[% END %]")
+    if re.search(r"{%-?\s*(if|elif|else)\b", source):
+        raise ValueError("templates/nowplaying.html has a condition the plugin build cannot convert")
+
+    environment = Environment(autoescape=True, loader=FileSystemLoader(REPO / "templates"))
+    environment.filters["tojson"] = _Expression.tojson
+    page = environment.from_string(source).render(
+        t=_Expression("t"),
+        stats=_Expression("stats"),
+        lang=_Expression("lang"),
+        lyrion_host="LYRION_HOST",
+        url_for=lambda _endpoint, filename: f"static/{filename}",
+    )
+    return page.replace("LYRION_HOST/material/", "[% lyrionUrl %]").replace("LYRION_HOST", "")
+
+
 def build(target):
     """Rebuild the plugin directory `target` in place and return its path.
 
@@ -48,27 +91,74 @@ def build(target):
     shutil.copytree(PLUGIN / "src", target, dirs_exist_ok=True)
     shutil.copytree(REPO / "static", target / "static")
     sys.path.insert(0, str(REPO))
-    from i18n import TRANSLATIONS  # pylint: disable=import-outside-toplevel
+    from i18n import TRANSLATIONS  # pylint: disable=import-outside-toplevel,import-error
     (target / "I18NData.pm").write_text(_i18n_module(TRANSLATIONS), encoding="utf-8")
+    (target / "templates").mkdir()
+    (target / "templates" / "nowplaying.tt").write_text(_page_template(), encoding="utf-8")
     shutil.copy(REPO / "LICENSE", target)
     return target
 
 
 def package(target):
     """Zip `target` next to itself as LyrionDashboard-{version}.zip and return its path."""
-    version = re.search(r"<version>([^<]+)</version>", (target / "install.xml").read_text(encoding="utf-8")).group(1)
-    archive = target.parent / f"{NAME}-{version}.zip"
+    archive = target.parent / f"{NAME}-{_manifest(target).findtext('version')}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for path in sorted(target.rglob("*")):
             if path.is_file():
-                bundle.write(path, Path(NAME) / path.relative_to(target))
+                bundle.write(path, path.relative_to(target))
     return archive
+
+
+def _manifest(target):
+    return ElementTree.parse(target / "install.xml").getroot()  # nosec B314 - our own file
+
+
+def _strings(target, token):
+    """The translations of `token` in strings.txt, by language."""
+    block = re.search(rf"^{token}\n((?:\t.*\n?)+)", (target / "strings.txt").read_text(encoding="utf-8"), re.M).group(1)
+    return dict(line.strip().split("\t", 1) for line in block.splitlines())
+
+
+def write_repository(target, archive, url):
+    """Write the extension repository file announcing `archive`, downloadable at `url`, and return its path."""
+    manifest = _manifest(target)
+    application = manifest.find("targetApplication")
+    root = ElementTree.Element("extensions")
+    plugin = ElementTree.SubElement(ElementTree.SubElement(root, "plugins"), "plugin", {
+        "name": NAME,
+        "version": manifest.findtext("version"),
+        "target": "unix|mac|win",
+        "minTarget": application.findtext("minVersion"),
+        "maxTarget": application.findtext("maxVersion"),
+    })
+    for tag, source in (("title", "name"), ("desc", "description")):
+        for lang, text in _strings(target, manifest.findtext(source)).items():
+            ElementTree.SubElement(plugin, tag, {"lang": lang}).text = text
+    for tag, text in (
+        ("url", url),
+        ("sha", hashlib.sha1(archive.read_bytes(), usedforsecurity=False).hexdigest()),
+        ("link", manifest.findtext("homepageURL")),
+        ("creator", manifest.findtext("creator")),
+        ("category", manifest.findtext("category")),
+    ):
+        ElementTree.SubElement(plugin, tag).text = text
+    ElementTree.indent(root)
+    path = target.parent / "repo.xml"
+    ElementTree.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+    return path
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dest", type=Path, default=PLUGIN / "dist" / NAME, help="directory to assemble the plugin in")
     parser.add_argument("--zip", action="store_true", help="also write the installable archive")
+    parser.add_argument("--repo-xml", metavar="URL",
+                        help="also write the archive, and the repo.xml announcing it at this download address")
     args = parser.parse_args()
     built = build(args.dest)
-    print(package(built) if args.zip else built)
+    print(built)
+    if args.zip or args.repo_xml:
+        zipped = package(built)
+        print(zipped)
+        if args.repo_xml:
+            print(write_repository(built, zipped, args.repo_xml))

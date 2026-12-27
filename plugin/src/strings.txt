@@ -5,3 +5,67 @@ PLUGIN_LYRIONDASHBOARD
 PLUGIN_LYRIONDASHBOARD_DESC
 	EN	A glanceable now-playing page with synced lyrics, recent plays and library statistics.
 	FR	Une page « en cours de lecture » à consulter d'un coup d'œil, avec paroles synchronisées, dernières écoutes et statistiques de la bibliothèque.
+
+PLUGIN_LYRIONDASHBOARD_OPEN
+	EN	Open the dashboard
+	FR	Ouvrir le tableau de bord
+
+PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS
+	EN	Play counts
+	FR	Compteurs d'écoute
+
+PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_DESC
+	EN	Where the statistics read play counts from. Skips and the listening calendar need the Alternative Play Count plugin.
+	FR	D'où les statistiques tirent les compteurs d'écoute. Les sauts et le calendrier d'écoute demandent le plugin Alternative Play Count.
+
+PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_AUTO
+	EN	Alternative Play Count when installed, else Lyrion
+	FR	Alternative Play Count s'il est installé, sinon Lyrion
+
+PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_LYRION
+	EN	Always Lyrion's own counters
+	FR	Toujours les compteurs de Lyrion
+
+PLUGIN_LYRIONDASHBOARD_LYRICS
+	EN	Web lyrics
+	FR	Paroles sur le web
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_DESC
+	EN	Services searched for lyrics, in this order. The artist, title, album and duration of the track are sent to them. The library's own lyrics always show.
+	FR	Services interrogés pour trouver des paroles, dans cet ordre. L'artiste, le titre, l'album et la durée du morceau leur sont envoyés. Les paroles de la bibliothèque s'affichent toujours.
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_LRCLIB_NETEASE
+	EN	LRCLIB, then NetEase
+	FR	LRCLIB, puis NetEase
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_NETEASE_LRCLIB
+	EN	NetEase, then LRCLIB
+	FR	NetEase, puis LRCLIB
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_LRCLIB
+	EN	LRCLIB only
+	FR	LRCLIB seulement
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_NETEASE
+	EN	NetEase only
+	FR	NetEase seulement
+
+PLUGIN_LYRIONDASHBOARD_LYRICS_NONE
+	EN	None (no web search)
+	FR	Aucun (pas de recherche web)
+
+PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT
+	EN	LRCLIB timeout
+	FR	Délai maximal de LRCLIB
+
+PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT_DESC
+	EN	How long to wait for LRCLIB, in seconds (1 to 60).
+	FR	Durée d'attente maximale d'une réponse de LRCLIB, en secondes (1 à 60).
+
+PLUGIN_LYRIONDASHBOARD_PAUSE_TIMEOUT
+	EN	Paused track
+	FR	Morceau en pause
+
+PLUGIN_LYRIONDASHBOARD_PAUSE_TIMEOUT_DESC
+	EN	How long a paused track stays on the dashboard, in seconds (0 to 86400). 0 treats a pause like a stop.
+	FR	Durée pendant laquelle un morceau en pause reste affiché, en secondes (0 à 86400). 0 traite une pause comme un arrêt.

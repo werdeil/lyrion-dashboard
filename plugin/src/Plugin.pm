@@ -53,7 +53,7 @@ sub shutdownPlugin {
 
 sub webPages {
 	my $class = shift;
-	Slim::Web::Pages->addPageLinks('plugins', { $class->getDisplayName => 'dashboard/' });
+	Slim::Web::Pages->addPageLinks('plugins', { $class->getDisplayName => '/dashboard/' });
 	return;
 }
 

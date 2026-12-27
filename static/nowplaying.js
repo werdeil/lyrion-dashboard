@@ -9,8 +9,6 @@ document.querySelectorAll('.stat-group-title').forEach(function(title) {
     });
 });
 
-var LYRION_HOST = document.body.dataset.lyrionHost || '';
-
 // Injected by the Android app; shells that predate openMenu only have openSettings.
 var APP_BRIDGE = window.LyrionApp;
 
@@ -100,14 +98,15 @@ function holdRetry(seconds) {
     updateRetry();
 }
 
-var MATERIAL_BASE = LYRION_HOST ? LYRION_HOST + '/material/' : '#';
+// '#' when the server knows no Lyrion address; the href property is absolute, as an intent:// needs.
+var LYRION_BASE = el.lyrionLink && el.lyrionLink.getAttribute('href') !== '#' ? el.lyrionLink.href : '';
 var IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 var MATERIAL_APP_PKG = 'com.craigd.lmsmaterial.app';
 function setMaterialLink(anchor, playerId) {
     if (!anchor) { return; }
-    if (!LYRION_HOST) { anchor.href = '#'; return; }
-    var web = MATERIAL_BASE + (playerId ? '?player=' + encodeURIComponent(playerId) : '');
-    if (IS_ANDROID) {
+    if (!LYRION_BASE) { anchor.href = '#'; return; }
+    var web = LYRION_BASE + (playerId ? '?player=' + encodeURIComponent(playerId) : '');
+    if (IS_ANDROID && /\/material\/$/.test(LYRION_BASE)) {
         anchor.href = 'intent://' + web.replace(/^https?:\/\//, '') +
             '#Intent;scheme=https;type=text/html;package=' + MATERIAL_APP_PKG +
             ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
@@ -1111,7 +1110,7 @@ function mosaicStartSlot(g, W, tile) {
 }
 
 function mosaicCoverUrl(id, size) {
-    return '/cover/' + encodeURIComponent(id) + '.jpg?size=' + size;
+    return 'cover/' + encodeURIComponent(id) + '.jpg?size=' + size;
 }
 
 function setTileCover(img, id, size) {
@@ -1122,7 +1121,7 @@ function setTileCover(img, id, size) {
     img.src = mosaicCoverUrl(id, size);
 }
 
-var RECORD_SRC = '/static/vinyl.svg';
+var RECORD_SRC = 'static/vinyl.svg';
 var RECORD_COVER = 'record';
 
 // The newest cover shows through the record's transparent centre as its label.
@@ -1296,7 +1295,7 @@ function loadMosaic() {
     // Newest first, so the belt's ordered reveal draws the latest listens first.
     var wanted = mosaicCoversWanted();
     mosaicAsked = Math.max(mosaicAsked, wanted);
-    fetch('/mosaic-covers.json?limit=' + wanted)
+    fetch('mosaic-covers.json?limit=' + wanted)
         .then(function(r) { return r.json(); })
         .then(function(ids) {
             mosaicLoading = false;
@@ -1469,7 +1468,7 @@ function renderRecent() {
 
         var img = document.createElement('img');
         img.onload = fitSleeve;
-        img.src = '/cover/' + encodeURIComponent(covers[i]) +
+        img.src = 'cover/' + encodeURIComponent(covers[i]) +
             '.jpg?size=' + RECENT_COVER_SIZE;
         img.alt = '';
         img.decoding = 'async';
@@ -1514,7 +1513,7 @@ function loadRecent() {
     var key = lastTrackKey;
     // A few more than the pile can show: the currently playing album is
     // dropped client-side.
-    fetch('/recent-covers.json?limit=' + (RECENT_MAX + 4))
+    fetch('recent-covers.json?limit=' + (RECENT_MAX + 4))
         .then(function(r) { return r.json(); })
         .then(function(covers) {
             recentLoading = false;
@@ -1614,8 +1613,8 @@ function render(data) {
         currentTrack = data;
         // COVER_SIZE is the /cover route's cap; remote artwork has no resize form.
         el.cover.src = data.artwork_url
-            ? '/cover/remote.jpg?t=' + encodeURIComponent(trackKey)
-            : '/cover/' + (data.coverid || 0) + '.jpg?size=' + COVER_SIZE;
+            ? 'cover/remote.jpg?t=' + encodeURIComponent(trackKey)
+            : 'cover/' + (data.coverid || 0) + '.jpg?size=' + COVER_SIZE;
         loadRecent();
         showTrackStatsFor(data.track_id);
         syncCoverZoom();
@@ -1665,7 +1664,7 @@ function fetchLyrics() {
     });
     lyricsTried = true;
     setSearching(true);
-    fetch('/lyrics.json?' + params.toString(), { cache: 'no-store' })
+    fetch('lyrics.json?' + params.toString(), { cache: 'no-store' })
         .then(function(r) { return r.json(); })
         .then(function(res) {
             // render() may have moved on to another track while this was in flight.
@@ -1699,7 +1698,7 @@ function trySyncedFromWeb() {
     lyricsTried = true;
     searchFailure = null;
     setSearching(true);
-    fetch('/lyrics.json?' + params.toString(), { cache: 'no-store' })
+    fetch('lyrics.json?' + params.toString(), { cache: 'no-store' })
         .then(function(r) { return r.json(); })
         .then(function(res) {
             if (track !== currentTrack) { return; }
@@ -1890,7 +1889,7 @@ function zoomOpts(closing) {
 // Dropping ?size= asks the same route for the original artwork; the remote
 // URL carries a per-track cache buster instead, so it keeps its query.
 function fullCoverSrc(src) {
-    return src.indexOf('/cover/remote.jpg') === 0 ? src : src.split('?')[0];
+    return src.indexOf('cover/remote.jpg') === 0 ? src : src.split('?')[0];
 }
 
 function setCoverRatio(img) {
@@ -2144,7 +2143,7 @@ function poll() {
     var params = [];
     if (lastTrackKey !== null) { params.push('known=' + encodeURIComponent(lastTrackKey)); }
     if (selectedPlayer) { params.push('player=' + encodeURIComponent(selectedPlayer)); }
-    var url = '/now-playing.json' + (params.length ? '?' + params.join('&') : '');
+    var url = 'now-playing.json' + (params.length ? '?' + params.join('&') : '');
     // no-store: the URL is stable while the track plays, so a cached body would
     // be exactly the state we poll to leave behind.
     fetch(url, { signal: controller.signal, cache: 'no-store' })
@@ -2349,8 +2348,8 @@ function dimZeroSubRows() {
 }
 
 function pollStats() {
-    fetch('/stats.json')
-        .then(function(r) { return r.json(); })
+    fetch('stats.json')
+        .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
         .then(renderStats)
         .catch(function() {});
     loadTrackStats();
@@ -2386,7 +2385,7 @@ function showTrackStatsFor(trackId) {
 function loadTrackStats() {
     if (trackStatsId === null) { return; }
     var seq = ++trackStatsSeq;
-    fetch('/track-stats.json?track_id=' + encodeURIComponent(trackStatsId), { cache: 'no-store' })
+    fetch('track-stats.json?track_id=' + encodeURIComponent(trackStatsId), { cache: 'no-store' })
         .then(function(r) { return r.ok ? r.json() : null; })
         .then(function(data) {
             if (seq !== trackStatsSeq) { return; }

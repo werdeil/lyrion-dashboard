@@ -68,19 +68,29 @@ sub _dispatch {
 
 	my $handler = $ROUTES{$path};
 	my @args;
-	if (!$handler && $path =~ m{^cover/(-?[0-9a-fA-F]+)\.jpg$}) {
+	if (!$handler && $path =~ m{^cover/(-?[0-9a-fA-F]+)\.jpg\z}) {
 		($handler, @args) = (\&_cover, $1);
 	}
-	elsif (!$handler && $path =~ m{^static/((?:lib/)?[A-Za-z0-9_-]+(?:[.-][A-Za-z0-9_-]+)*\.(css|js|svg))$}) {
+	elsif (!$handler && $path =~ m{^static/((?:lib/)?[A-Za-z0-9_][A-Za-z0-9_.-]*\.(css|js|svg))\z}) {
 		($handler, @args) = (\&_static, $1, $2);
 	}
 	return _notFound($httpClient, $response) if !$handler;
 
-	eval { $handler->($httpClient, $response, _params($request), @args); 1 } or do {
-		$log->error("$path failed: $@");
-		_send($httpClient, $response, 500, 'text/plain', 'Internal error');
-	};
+	_guard($httpClient, $response, sub { $handler->($httpClient, $response, _params($request), @args) })->();
 	return;
+}
+
+# Wraps a handler or an asynchronous callback, which runs outside _dispatch, so a failure still answers.
+sub _guard {
+	my ($httpClient, $response, $code) = @_;
+	return sub {
+		my @args = @_;
+		eval { $code->(@args); 1 } or do {
+			$log->error($response->request->uri->path . " failed: $@");
+			_send($httpClient, $response, 500, 'text/plain', 'Internal error');
+		};
+		return;
+	};
 }
 
 sub _params {
@@ -143,11 +153,11 @@ sub _page {
 	my ($httpClient, $response) = @_;
 
 	my $language = $response->request->header('Accept-Language');
-	Plugins::LyrionDashboard::Library->stats(sub {
+	Plugins::LyrionDashboard::Library->stats(_guard($httpClient, $response, sub {
 		my ($stats) = @_;
 		my $html = Plugins::LyrionDashboard::Page->render($language, $stats);
 		_send($httpClient, $response, RC_OK, 'text/html; charset=utf-8', $$html);
-	});
+	}));
 	return;
 }
 
@@ -167,7 +177,8 @@ sub _nowPlaying {
 	undef $selected if defined $selected && $selected !~ /^[0-9A-Fa-f:.\-]{1,64}\z/;
 
 	my $now = Plugins::LyrionDashboard::NowPlaying->active($selected);
-	my $key = join '|', map { defined $now->{$_} ? $now->{$_} : '' } qw(track_id title artist album);
+	# Joined from copies: before Perl 5.36, stringifying a number makes JSON::XS quote it.
+	my $key = join '|', map { my $value = $now->{$_}; defined $value ? $value : '' } qw(track_id title artist album);
 	if (!defined $params->{known} || $params->{known} ne $key) {
 		$now->{lyrics} = Plugins::LyrionDashboard::Library->trackLyrics($now->{track_id});
 	}
@@ -209,10 +220,10 @@ sub _recentCovers {
 sub _stats {
 	my ($httpClient, $response) = @_;
 
-	Plugins::LyrionDashboard::Library->stats(sub {
+	Plugins::LyrionDashboard::Library->stats(_guard($httpClient, $response, sub {
 		my ($stats) = @_;
 		_json($httpClient, $response, $stats || { error => 'stats unavailable' }, $stats ? RC_OK : 503);
-	});
+	}));
 	return;
 }
 
@@ -247,13 +258,13 @@ sub _lyrics {
 	Plugins::LyrionDashboard::Lyrics->fetch({
 		(map { $_ => $params->{$_} } qw(track_id artist title album duration)),
 		force => $force,
-	}, sub {
+	}, _guard($httpClient, $response, sub {
 		my ($result) = @_;
 		my %answer = %$result;
 		$answer{throttled}   = JSON::XS::true if $held && !($answer{lyrics} || $answer{synced});
 		$answer{retry_after} = 0 + sprintf('%.1f', $retryAfter) if $retryAfter;
 		_json($httpClient, $response, \%answer);
-	});
+	}));
 	return;
 }
 

@@ -5,6 +5,12 @@ use warnings;
 
 use Time::HiRes ();
 
+# Wall-clock time jumps on a Pi that boots without a clock and then syncs it.
+sub monotonic {
+	my $now = eval { Time::HiRes::clock_gettime(Time::HiRes::CLOCK_MONOTONIC()) };
+	return defined $now ? $now : Time::HiRes::time();
+}
+
 sub limiter {
 	my ($class, $limit, $window) = @_;
 	return bless { limit => $limit, window => $window, hits => {} }, "${class}::Limiter";
@@ -20,7 +26,7 @@ package Plugins::LyrionDashboard::RateLimit::Limiter;
 sub allow {
 	my ($self, $key) = @_;
 
-	my $now    = Time::HiRes::time();
+	my $now    = Plugins::LyrionDashboard::RateLimit::monotonic();
 	my $cutoff = $now - $self->{window};
 	my $all    = $self->{hits};
 	delete @$all{ grep { $all->{$_}[-1] <= $cutoff } keys %$all };
@@ -37,7 +43,7 @@ package Plugins::LyrionDashboard::RateLimit::Cooldown;
 sub allow {
 	my ($self, $key) = @_;
 
-	my $now    = Time::HiRes::time();
+	my $now    = Plugins::LyrionDashboard::RateLimit::monotonic();
 	my $cutoff = $now - $self->{interval};
 	my $last   = $self->{last};
 	delete @$last{ grep { $last->{$_} <= $cutoff } keys %$last };
@@ -49,7 +55,8 @@ sub allow {
 
 sub remaining {
 	my ($self, $key) = @_;
-	my $left = $self->{interval} - (Time::HiRes::time() - ($self->{last}{$key} || 0));
+	return 0 if !exists $self->{last}{$key};
+	my $left = $self->{interval} - (Plugins::LyrionDashboard::RateLimit::monotonic() - $self->{last}{$key});
 	return $left > 0 ? $left : 0;
 }
 
