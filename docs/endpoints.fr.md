@@ -10,7 +10,7 @@
 | GET | `/stats.json` | Statistiques de la bibliothèque (JSON) |
 | GET | `/now-playing.json` | État live de la piste du lecteur en cours de lecture (ou brièvement en pause), détecté automatiquement (JSON) |
 | GET | `/cover/{coverid}.jpg` | Relaie une pochette depuis Lyrion, en same-origin |
-| GET | `/cover/remote.jpg` | Relaie la pochette de la piste distante/streamée en cours de lecture |
+| GET | `/cover/remote.jpg?player={id}` | Relaie la pochette de la piste distante/streamée de ce lecteur ; sans `player`, de celui détecté automatiquement |
 | GET | `/mosaic-covers.json` | Ids de pochettes pour la mosaïque de l'état vide, les plus récemment écoutés d'abord (JSON) |
 | GET | `/recent-covers.json` | Ids de pochettes des albums récemment écoutés, du plus récent au plus ancien (JSON) |
 | GET | `/track-stats.json?track_id={id}` | Nombre de lectures, sauts, dernière écoute et date d'ajout d'un morceau de la bibliothèque, avec l'horloge du serveur (JSON) ; 404 pour un morceau qui n'est pas un fichier local |
