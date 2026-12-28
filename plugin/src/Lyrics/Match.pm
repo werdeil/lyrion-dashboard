@@ -7,13 +7,14 @@ use B ();
 use Exporter qw(import);
 use Unicode::Normalize ();
 
+use Slim::Utils::Prefs;
+
 our @EXPORT_OK = qw(
 	artistsMatch byLength durationClose dropArticle foldName isNumber lengthLabel matchesRequest normalize
 	seconds splitLines strip truthy
 );
 
-# How far a candidate's length may drift before it counts as another recording.
-use constant DURATION_TOLERANCE => 3;
+my $prefs = preferences('plugin.lyriondashboard');
 
 # Python's \w and \s, whose sets differ from Perl's; its caseless "i" also covers the Turkish ones.
 my $WORD    = qr/[\p{L}\p{N}_]/;
@@ -86,12 +87,13 @@ sub _gap {
 =head2 durationClose( \%candidate, $seconds )
 
 True when the candidate's own duration allows it to be the same recording, which an unknown length does.
+C<durationTolerance> is how far it may drift, in seconds.
 
 =cut
 
 sub durationClose {
 	my $gap = _gap(@_);
-	return !defined $gap || $gap <= DURATION_TOLERANCE;
+	return !defined $gap || $gap <= $prefs->get('durationTolerance');
 }
 
 =head2 byLength( \@candidates, $seconds )

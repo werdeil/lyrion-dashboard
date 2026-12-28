@@ -18,6 +18,7 @@ Dans les réglages de Lyrion, sur la page du plugin :
 
 - **Compteurs d'écoute** — automatique (Alternative Play Count s'il est installé), ou les compteurs de Lyrion.
 - **Paroles web** — LRCLIB et NetEase Cloud Music, dans l'ordre de votre choix, un seul des deux, ou aucune recherche web.
+- **Tolérance de durée** — l'écart accepté, en secondes, entre la durée du morceau joué et celle des paroles trouvées sur le web, avant de les considérer comme celles d'un autre enregistrement.
 - **Délai d'attente de LRCLIB** et **durée d'affichage d'un morceau en pause**.
 
 Les journaux vont dans celui de Lyrion, sous `plugin.lyriondashboard`.
@@ -40,10 +41,11 @@ Il n'y a rien à exporter : le dashboard ne fait que lire les données de Lyrion
 | `LYRION_HOST`, `LYRION_DATA_DIR`, `DB_DIR`, `DB_PERSIST_DIR` | Inutiles |
 | `PLAY_COUNTS_SOURCE` | Réglage **Compteurs d'écoute** |
 | `LYRICS_PROVIDERS` | Réglage **Paroles web** |
+| `LYRICS_VERIFY_DURATION_TOLERANCE` | Réglage **Tolérance de durée** |
 | `LRCLIB_TIMEOUT`, `PAUSE_TIMEOUT` | Réglages du même nom |
 | `TZ` | Le fuseau horaire de Lyrion |
 | `LOG_LEVEL` | Les réglages de journaux de Lyrion, `plugin.lyriondashboard` |
-| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR`, `LYRICS_VERIFY_DURATION_TOLERANCE` | Pas d'équivalent |
+| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR` | Pas d'équivalent |
 
 3. Faites pointer vos favoris et widgets sur la nouvelle adresse : `http://votre-serveur:1111/stats.json` devient `http://votre-serveur:9000/dashboard/stats.json`.
 4. Arrêtez le conteneur avec `docker compose down`.

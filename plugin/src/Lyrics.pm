@@ -28,6 +28,9 @@ my %PROVIDERS = (
 	netease => 'Plugins::LyrionDashboard::Lyrics::NetEase',
 );
 
+# What is cached was chosen under the previous settings.
+$prefs->setChange(sub { Plugins::LyrionDashboard::Lyrics::Cache->clear }, qw(lyricsProviders durationTolerance));
+
 my %running;
 
 =head2 fetch( $class, \%args, $cb )

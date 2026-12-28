@@ -21,6 +21,10 @@
 		</select>
 	[% END %]
 
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_TOLERANCE" desc="PLUGIN_LYRIONDASHBOARD_TOLERANCE_DESC" %]
+		<input type="text" class="stdedit" name="pref_durationTolerance" id="durationTolerance" value="[% prefs.pref_durationTolerance | html %]" size="6">
+	[% END %]
+
 	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT" desc="PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT_DESC" %]
 		<input type="text" class="stdedit" name="pref_lrclibTimeout" id="lrclibTimeout" value="[% prefs.pref_lrclibTimeout | html %]" size="6">
 	[% END %]

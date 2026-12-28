@@ -17,10 +17,11 @@ my $log = Slim::Utils::Log->addLogCategory({
 my $prefs = preferences('plugin.lyriondashboard');
 
 $prefs->init({
-	playCountsSource => 'auto',
-	lyricsProviders  => 'lrclib,netease',
-	lrclibTimeout    => 15,
-	pauseTimeout     => 300,
+	playCountsSource  => 'auto',
+	lyricsProviders   => 'lrclib,netease',
+	lrclibTimeout     => 15,
+	pauseTimeout      => 300,
+	durationTolerance => 3,
 });
 
 sub initPlugin {

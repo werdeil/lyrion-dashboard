@@ -54,6 +54,14 @@ PLUGIN_LYRIONDASHBOARD_LYRICS_NONE
 	EN	None (no web search)
 	FR	Aucun (pas de recherche web)
 
+PLUGIN_LYRIONDASHBOARD_TOLERANCE
+	EN	Length tolerance
+	FR	Tolérance de durée
+
+PLUGIN_LYRIONDASHBOARD_TOLERANCE_DESC
+	EN	How far the length of lyrics found on the web may be from the playing track's, in seconds (0 to 30). Beyond it they count as another recording's: too high, lyrics may scroll out of step; too low, good ones are dropped.
+	FR	Écart accepté entre la durée du morceau joué et celle des paroles trouvées sur le web, en secondes (0 à 30). Au-delà, elles sont considérées comme celles d'un autre enregistrement : trop haut, des paroles peuvent défiler en décalage ; trop bas, de bonnes paroles sont écartées.
+
 PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT
 	EN	LRCLIB timeout
 	FR	Délai maximal de LRCLIB

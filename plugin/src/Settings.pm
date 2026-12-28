@@ -16,6 +16,7 @@ $prefs->setValidate({ validator => _oneOf(@PLAY_COUNTS_SOURCES) }, 'playCountsSo
 $prefs->setValidate({ validator => _oneOf(@LYRICS_PROVIDERS) },    'lyricsProviders');
 $prefs->setValidate({ validator => _between(1, 60) },              'lrclibTimeout');
 $prefs->setValidate({ validator => _between(0, 86400) },           'pauseTimeout');
+$prefs->setValidate({ validator => _between(0, 30) },              'durationTolerance');
 
 sub name {
 	return Slim::Web::HTTP::CSRF->protectName('PLUGIN_LYRIONDASHBOARD');
@@ -26,7 +27,7 @@ sub page {
 }
 
 sub prefs {
-	return ($prefs, qw(playCountsSource lyricsProviders lrclibTimeout pauseTimeout));
+	return ($prefs, qw(playCountsSource lyricsProviders durationTolerance lrclibTimeout pauseTimeout));
 }
 
 sub _oneOf {

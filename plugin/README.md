@@ -18,6 +18,7 @@ In Lyrion's settings, on the plugin's own page:
 
 - **Play counts** — automatic (Alternative Play Count when it is installed), or Lyrion's own counters.
 - **Web lyrics** — LRCLIB and NetEase Cloud Music, in either order, one alone, or no web search at all.
+- **Length tolerance** — how far, in seconds, the length of lyrics found on the web may be from the playing track's before they count as another recording's.
 - **LRCLIB timeout** and **how long a paused track stays on screen**.
 
 Logs go to Lyrion's own log, under `plugin.lyriondashboard`.
@@ -40,10 +41,11 @@ Nothing has to be exported: the dashboard only reads Lyrion's data, so the plugi
 | `LYRION_HOST`, `LYRION_DATA_DIR`, `DB_DIR`, `DB_PERSIST_DIR` | Not needed |
 | `PLAY_COUNTS_SOURCE` | **Play counts** setting |
 | `LYRICS_PROVIDERS` | **Web lyrics** setting |
+| `LYRICS_VERIFY_DURATION_TOLERANCE` | **Length tolerance** setting |
 | `LRCLIB_TIMEOUT`, `PAUSE_TIMEOUT` | Settings of the same name |
 | `TZ` | Lyrion's own time zone |
 | `LOG_LEVEL` | Lyrion's logging settings, `plugin.lyriondashboard` |
-| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR`, `LYRICS_VERIFY_DURATION_TOLERANCE` | No equivalent |
+| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR` | No equivalent |
 
 3. Point your bookmarks and widgets at the new address: `http://your-server:1111/stats.json` becomes `http://your-server:9000/dashboard/stats.json`.
 4. Stop the container with `docker compose down`.

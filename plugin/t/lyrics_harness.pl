@@ -95,6 +95,7 @@ sub setPrefs {
 }
 
 binmode $_, ':raw' for *STDIN, *STDOUT;
+setPrefs({ durationTolerance => 3 });
 my %MODES = (fetch => \&fetchAll, match => \&matchAll, self => \&selfTest);
 $MODES{$MODE}->();
 
@@ -192,6 +193,12 @@ sub selfTest {
 	$clock += 1;
 	$fetch->('selfslow');
 	is($asked->('selfslow'), 3, '... and no more');
+
+	$fetch->('selfslow');
+	setPrefs({ durationTolerance => 4 });
+	$fetch->('selfslow');
+	is($asked->('selfslow'), 4, 'another tolerance searches again');
+	setPrefs({ durationTolerance => 3 });
 
 	is($fetch->('selfmiss')->{source}, 'none', 'nothing found');
 	my $miss = $asked->('selfmiss');

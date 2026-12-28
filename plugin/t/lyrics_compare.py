@@ -53,23 +53,31 @@ class LyricsCompareTest(unittest.TestCase):
     maxDiff = None
 
     def test_same_results_and_same_calls(self):
-        cases = scenarios()
+        self.compare(scenarios(), 3)
+
+    def test_same_results_at_other_tolerances(self):
+        cases = [case for case in scenarios() if case["name"].startswith("random")]
+        for tolerance in (0, 1, 30):
+            self.compare(cases, tolerance)
+
+    def compare(self, cases, tolerance):
         jobs = [{"track_id": str(i), **case["args"]} for i, case in enumerate(cases)]
 
         reference = MockProviders().start()
         L._cache.clear()
-        with patch.multiple(L, LRCLIB_SITE=reference.site, LRCLIB_BASE=f"{reference.site}/api", NETEASE_BASE=f"{reference.site}/api"), \
+        with patch.multiple(L, LRCLIB_SITE=reference.site, LRCLIB_BASE=f"{reference.site}/api", NETEASE_BASE=f"{reference.site}/api",
+                            VERIFY_DURATION_TOLERANCE=tolerance), \
                 patch.dict(os.environ, NO_PROXY="*"), ThreadPoolExecutor(32) as pool:
             expected = list(pool.map(lambda job: L.fetch_lyrics(**job), jobs))
         cached = len(L._cache)
 
         mock = MockProviders().start()
-        prefs = {"lyricsProviders": "lrclib,netease", "lrclibTimeout": 2}
+        prefs = {"lyricsProviders": "lrclib,netease", "lrclibTimeout": 2, "durationTolerance": tolerance}
         answer = json.loads(run_plugin("fetch", {"prefs": prefs, "jobs": jobs}, mock))
 
         for case, want, got, calls in zip(cases, expected, answer["results"], answer["calls"]):
             name = case["name"]
-            with self.subTest(name):
+            with self.subTest(name, tolerance=tolerance):
                 self.assertEqual(calls, 1)
                 self.assertEqual(got, _comparable(want))
                 self.assertEqual(json.dumps(got.get("versions")), json.dumps(_comparable(got.get("versions"))))
@@ -78,7 +86,7 @@ class LyricsCompareTest(unittest.TestCase):
         self.assertEqual(mock.agents, reference.agents)
         self.assertLess(answer["slowest"], 0.5)
         sources = [r["source"] for r in expected]
-        print(f"\n{len(cases)} scenarios:", {s: sources.count(s) for s in sorted(set(sources))},
+        print(f"\n{len(cases)} scenarios within {tolerance} s:", {s: sources.count(s) for s in sorted(set(sources))},
               f"longest event loop pause {answer['slowest'] * 1000:.0f} ms", file=sys.stderr)
 
     def test_same_match_functions(self):

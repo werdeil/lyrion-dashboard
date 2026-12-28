@@ -19,7 +19,7 @@ All code lives in `plugin/src/`, assembled into `plugin/dist/LyrionDashboard/` b
 
 Text is Perl character strings everywhere inside; encoding to UTF-8 bytes happens only in `Routes.pm`, `Page.pm` and the outbound HTTP calls. JSON numbers must be emitted as numbers and booleans as true/false (`JSON::XS::true`/`false`).
 
-Prefs (namespace `plugin.lyriondashboard`): `playCountsSource` auto|lyrion, `lyricsProviders` ordered csv (empty disables), `lrclibTimeout`, `pauseTimeout`. Test-only override: environment variables `LD_LRCLIB_SITE`, `LD_NETEASE_BASE` replace the providers' base URLs.
+Prefs (namespace `plugin.lyriondashboard`): `playCountsSource` auto|lyrion, `lyricsProviders` ordered csv (empty disables), `durationTolerance`, `lrclibTimeout`, `pauseTimeout`. Test-only override: environment variables `LD_LRCLIB_SITE`, `LD_NETEASE_BASE` replace the providers' base URLs.
 
 Page and API live under `/dashboard/`; `/dashboard` redirects there. Static files are under `/dashboard/static/`.
 
