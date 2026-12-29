@@ -1,7 +1,7 @@
 """Tests for the match rule fuzzy providers check their own answer with.
 
-Musixmatch and NetEase always answer with their nearest song, so each hit must
-line up with the requested track. These cover the normalisation and the rule.
+NetEase always answers with its nearest songs, so each hit must line up with
+the requested track. These cover the normalisation and the rule.
 
 White-box tests: they reach into services.lyrics' private helpers on purpose.
 """
