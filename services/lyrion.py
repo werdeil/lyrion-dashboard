@@ -118,6 +118,14 @@ def _year(value):
     return year or None
 
 
+def _disc_position(track):
+    try:
+        disc, count = int(track.get("disc")), int(track.get("disccount"))
+    except (TypeError, ValueError):
+        return None, None
+    return (disc, count) if disc > 0 and count > 1 else (None, None)
+
+
 def _volume(value):
     # Lyrion reports a muted player's volume as its negated level.
     try:
@@ -135,13 +143,15 @@ def get_now_playing(player_id):
     have no local coverid but may carry an `artwork_url` (tag K), sometimes
     relative to the Lyrion host. `volume` is the player's mixer level (0-100,
     None when unreported) and `muted` whether it is muted. `disc_title` is the
-    disc's own subtitle (tag i), None when the disc has none. `paused` is True only
+    disc's own subtitle (tag i), None when the disc has none. `disc` and
+    `disc_count` (tags i and q) are None unless the album has several discs and
+    the track's number is known. `paused` is True only
     for a powered-on player holding its track in pause, never for a stopped one.
     """
     payload = {
         "id": 1,
         "method": "slim.request",
-        "params": [player_id, ["status", "-", 1, "tags:aAldicKy"]],
+        "params": [player_id, ["status", "-", 1, "tags:aAldiqcKy"]],
     }
     data = lyrion_request(payload)
     result = data.get("result", {})
@@ -151,6 +161,7 @@ def get_now_playing(player_id):
     if not track:
         return {"playing": False, "mode": result.get("mode", "stop")}
 
+    disc, disc_count = _disc_position(track)
     volume, muted = _volume(result.get("mixer volume"))
     artwork_url = track.get("artwork_url")
     if artwork_url and not artwork_url.startswith("http"):
@@ -170,6 +181,8 @@ def get_now_playing(player_id):
         "album": track.get("album"),
         "year": _year(track.get("year")),
         "disc_title": track.get("discsubtitle") or None,
+        "disc": disc,
+        "disc_count": disc_count,
         "coverid": track.get("coverid"),
         "artwork_url": artwork_url,
         "volume": volume,
