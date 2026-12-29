@@ -189,7 +189,8 @@ _stats_lock = threading.Lock()
 
 # Windows start at local midnight: SQLite's 'now' is UTC, so the localtime/utc
 # pair round-trips the boundary through the TZ environment.
-_WINDOWS = ("-30 days", "-1 year")
+_WINDOWS = ("+0 days", "-30 days", "-1 year")
+_VELOCITY_KEYS = ("velocity_today", "velocity_30d", "velocity_1year")
 
 _history_state = {"value": None}
 
@@ -223,6 +224,8 @@ def _read_play_history(conn):
              WHERE played >= strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc')),
             (SELECT COUNT(*) FROM play_history
              WHERE played >= strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc')),
+            (SELECT COUNT(*) FROM play_history
+             WHERE played >= strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc')),
             date('now', 'localtime'),
             date(MIN(played), 'unixepoch', 'localtime'),
             MIN(played)
@@ -235,19 +238,21 @@ def _read_play_history(conn):
         GROUP BY day
     """, (f"-{CALENDAR_DAYS - 1} days",)).fetchall()
     return {
-        "velocity_30d": row[0] or 0,
-        "velocity_1year": row[1] or 0,
-        "listening_calendar": {"today": row[2], "start": row[3], "days": dict(days)},
-        "first_play": row[4],
+        "velocity_today": row[0] or 0,
+        "velocity_30d": row[1] or 0,
+        "velocity_1year": row[2] or 0,
+        "listening_calendar": {"today": row[3], "start": row[4], "days": dict(days)},
+        "first_play": row[5],
     }
 
 
 def _add_plays_before_history(cur, stats, first_play):
     windows = cur.execute("""
         SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc') AS INTEGER),
+               CAST(strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc') AS INTEGER),
                CAST(strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc') AS INTEGER)
     """, _WINDOWS).fetchone()
-    for key, window_start in zip(("velocity_30d", "velocity_1year"), windows):
+    for key, window_start in zip(_VELOCITY_KEYS, windows):
         if first_play is not None and first_play <= window_start:
             continue
         # A track last played before the history began was played at least once: a floor, not a count.
@@ -404,6 +409,9 @@ def _compute_stats():
                  WHERE audio = 1 AND lyrics IS NOT NULL)                       AS songs_with_lyrics,
                 (SELECT COUNT(*) FROM tracks t JOIN play_counts apc ON t.urlmd5 = apc.urlmd5
                  WHERE t.audio = 1 AND apc.playcount > 0
+                   AND apc.lastplayed >= strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc'))  AS velocity_today,
+                (SELECT COUNT(*) FROM tracks t JOIN play_counts apc ON t.urlmd5 = apc.urlmd5
+                 WHERE t.audio = 1 AND apc.playcount > 0
                    AND apc.lastplayed >= strftime('%s', 'now', 'localtime', 'start of day', ?, 'utc'))  AS velocity_30d,
                 (SELECT COUNT(*) FROM tracks t JOIN play_counts apc ON t.urlmd5 = apc.urlmd5
                  WHERE t.audio = 1 AND apc.playcount > 0
@@ -414,11 +422,12 @@ def _compute_stats():
             "genres":            row["genres"] or 0,
             "rated_songs":       row["rated_songs"] or 0,
             "songs_with_lyrics": row["songs_with_lyrics"] or 0,
+            "velocity_today":    row["velocity_today"] or 0,
             "velocity_30d":      row["velocity_30d"] or 0,
             "velocity_1year":    row["velocity_1year"] or 0,
         })
         stats["listening_calendar"] = None
-        stats["velocity_30d_partial"] = stats["velocity_1year_partial"] = False
+        stats.update({key + "_partial": False for key in _VELOCITY_KEYS})
         history = _play_history() if apc_available else None
         if history:
             first_play = history.pop("first_play")

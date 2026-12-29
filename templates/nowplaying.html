@@ -178,6 +178,10 @@
                     </div>
                 </div>
                 <div class="stat-row">
+                    <span class="stat-label">{{ t.played_today }}</span>
+                    <span data-stat="velocity_today" data-stat-partial="velocity_today_partial"{% if stats.velocity_today_partial %} title="{{ t.velocity_partial }}"{% endif %}>{% if stats.velocity_today_partial %}≥ {% endif %}{{ stats.velocity_today }}</span>
+                </div>
+                <div class="stat-row">
                     <span class="stat-label">{{ t.played_last_30d }}</span>
                     <span data-stat="velocity_30d" data-stat-partial="velocity_30d_partial"{% if stats.velocity_30d_partial %} title="{{ t.velocity_partial }}"{% endif %}>{% if stats.velocity_30d_partial %}≥ {% endif %}{{ stats.velocity_30d }}</span>
                 </div>
