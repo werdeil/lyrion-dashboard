@@ -34,8 +34,6 @@ class Config:
     # "lyrion" forces Lyrion's own counters over the Alternative Play Count plugin.
     PLAY_COUNTS_SOURCE = os.getenv("PLAY_COUNTS_SOURCE", "auto").strip().lower()
 
-    CUSTOM_DATA_DIR = os.getenv("CUSTOM_DATA_DIR", "/opt/scripts/custom_data")
-
     # DEV=1: templates reload from disk and static files are served uncached.
     DEV = os.getenv("DEV") == "1"
     TEMPLATES_AUTO_RELOAD = DEV

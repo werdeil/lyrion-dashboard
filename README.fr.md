@@ -18,7 +18,6 @@
 - **Paroles synchronisées** -- Les paroles avec timestamps LRC défilent ligne par ligne au rythme de la lecture, façon karaoké. Sur un téléphone tenu en portrait, la carte partage l'écran avec les statistiques ; un appui sur les paroles lui donne tout l'écran, un autre fait revenir les statistiques. Un morceau tagué `[Instrumental]`, un morceau sans paroles nulle part ou dont vous avez masqué les paroles affiche à la place un vinyle qui tourne, sa pochette en étiquette, arrêté quand la lecture est en pause.
 - **Recherche web de paroles** -- LRCLIB, NetEase Cloud Music et Genius sont interrogés pour chaque morceau joué : ils complètent les paroles absentes de la bibliothèque et convertissent son texte simple en version synchronisée quand elle existe. La ligne de provenance sous les paroles bascule ensuite entre tout ce qui a été trouvé pour le morceau — le texte de votre bibliothèque et chaque version renvoyée par les fournisseurs — pour confronter des tags erronés, ou une prise dont les paroles ne collent pas à l'enregistrement, aux autres versions. Son dernier arrêt masque les paroles quand aucune ne convient ; c'est retenu sur l'appareil jusqu'à ce qu'une autre version du morceau apparaisse. Donnez une valeur vide à `LYRICS_PROVIDERS` pour que l'application n'appelle plus rien.
 - **Statistiques de la bibliothèque** -- Albums, artistes, morceaux joués/non joués et profondeur des réécoutes, genres, notes, paroles, vélocité d'écoute sur 30 jours, et un calendrier d'écoute — les derniers mois jour par jour, l'année semaine par semaine — quand le plugin Alternative Play Count tient son historique d'écoute. Pendant la lecture, un encart teinté sous le calendrier donne les chiffres du morceau : lectures, dernière écoute, sauts et date d'ajout.
-- **Serveur de fichiers** -- Sert les fichiers depuis un répertoire configurable.
 - **Application Android** -- Une fine surcouche WebView (même principe que [lms-material-app](https://github.com/CDrummond/lms-material-app)) avec découverte automatique du serveur LMS, publiée sur [F-Droid](https://f-droid.org/packages/com.werdeil.lyriondashboard/), voir [`android/`](android/README.md) (en anglais).
 
 ## Démo
@@ -90,7 +89,7 @@ Un APK signé est aussi attaché à chaque [release GitHub](https://github.com/w
 
 ## Sécurité
 
-Le dashboard n'a **pas d'authentification, par conception** : c'est un affichage permanent consultable d'un coup d'œil, pensé pour un **LAN domestique de confiance**. Quiconque peut joindre le port peut voir ce qui joue en temps réel (information de présence), lire les statistiques de la bibliothèque et télécharger tout le contenu de `CUSTOM_DATA_DIR` (`/files/`).
+Le dashboard n'a **pas d'authentification, par conception** : c'est un affichage permanent consultable d'un coup d'œil, pensé pour un **LAN domestique de confiance**. Quiconque peut joindre le port peut voir ce qui joue en temps réel (information de présence) et lire les statistiques de la bibliothèque.
 
 - Ne jamais exposer le port directement sur Internet (pas de redirection de port, pas de reverse proxy public).
 - Pour l'accès distant, rejoignez le LAN plutôt que d'ouvrir le dashboard : un VPN type WireGuard ou Tailscale le garde "LAN only" pendant que vos appareils s'y connectent d'où vous voulez.

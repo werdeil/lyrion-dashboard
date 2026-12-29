@@ -6,7 +6,6 @@ from flask import Flask, request
 from config import Config
 from logsetup import LEVELS, configure_logging, current_level, default_level, set_level
 from routes.nowplaying import nowplaying_bp
-from routes.custom import custom_bp
 
 log = logging.getLogger(__name__)
 
@@ -65,15 +64,13 @@ def create_app():
 
     @flask_app.after_request
     def set_security_headers(response):
-        # Everything the page needs is same-origin; nosniff also covers whatever
-        # lands in /files/.
+        # Everything the page needs is same-origin.
         response.headers.setdefault("Content-Security-Policy", "default-src 'self'")
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         return response
 
     flask_app.register_blueprint(nowplaying_bp)
-    flask_app.register_blueprint(custom_bp)
 
     return flask_app
 
