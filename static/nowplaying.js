@@ -1543,7 +1543,7 @@ document.addEventListener('animationstart', function (e) {
 
 function discLabel(data) {
     var position = data.disc_count ? data.disc + '/' + data.disc_count : '';
-    return [data.disc_title, position].filter(Boolean).join(' ');
+    return [position, data.disc_title].filter(Boolean).join(' - ');
 }
 
 function render(data) {
