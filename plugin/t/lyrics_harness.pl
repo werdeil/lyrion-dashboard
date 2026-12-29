@@ -49,6 +49,8 @@ use Time::HiRes qw(time);
 
 BEGIN {
 	$logdir = $cachedir = $prefsdir = tempdir(CLEANUP => 1);
+	# Slim::Utils::Prefs takes its directory from the command line alone.
+	@ARGV = ('--prefsdir', $prefsdir);
 	Slim::Utils::OSDetect::init();
 }
 
@@ -65,6 +67,7 @@ BEGIN {
 
 use Slim::Networking::Async::HTTP;
 use Slim::Networking::SimpleAsyncHTTP;
+use Slim::Utils::Network;
 use Slim::Utils::Timers;
 
 preferences('server')->set($_->[0], $_->[1]) for [cachedir => $cachedir], [maxRedirects => 7], [remotestreamtimeout => 15];
