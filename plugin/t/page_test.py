@@ -31,7 +31,8 @@ from i18n import pick_lang
 STATS = {
     "apc_available": True,
     "listening_calendar": {"today": "2026-01-02", "start": "2025-12-30", "days": {"2025-12-31": 3, "2026-01-02": 12}},
-    "velocity_30d": 41, "velocity_30d_partial": False, "velocity_1year": 1234, "velocity_1year_partial": False,
+    "velocity_today": 3, "velocity_today_partial": False, "velocity_30d": 41, "velocity_30d_partial": False,
+    "velocity_1year": 1234, "velocity_1year_partial": False,
     "songs_total_plays_apc": 5678, "songs_total_skips_apc": 90,
     "songs_total": 321, "albums_total": 45, "artists_total": 0, "track_artists_total": 60,
     "genres": 7, "rated_songs": 0, "rated_songs_pct": 0, "songs_with_lyrics": 160, "songs_with_lyrics_pct": 49.8,
@@ -49,7 +50,7 @@ VARIANTS = {
     "alternative play count": {},
     "lyrion counters": {"apc_available": False, "listening_calendar": None, "songs_total_skips_apc": 0},
     "one partial velocity": {"velocity_1year_partial": True},
-    "both velocities partial": {"velocity_1year_partial": True, "velocity_30d_partial": True},
+    "every velocity partial": {"velocity_1year_partial": True, "velocity_30d_partial": True, "velocity_today_partial": True},
     "markup in a value": {"genres": "<b>\"7'&"},
 }
 

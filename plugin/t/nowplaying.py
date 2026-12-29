@@ -172,6 +172,16 @@ class NowPlayingParity(unittest.TestCase):
                 if album == "Album 21" and not self.version.startswith("8."):
                     self.assertEqual(answer["disc_title"], "Bonus disc")
 
+    def test_disc_position(self):
+        if "Album 60" not in self.albums:
+            self.skipTest("the library has no album of two discs, with two tracks each")
+        for index, disc in ((0, 1), (3, 2)):
+            self.load(self.p1, "Album 60", index)
+            answer = self.compare()
+            self.assertEqual((answer["disc"], answer["disc_count"]), (disc, 2))
+        self.load(self.p1, "Album 20")
+        self.assertIsNone(self.compare()["disc"])
+
     def test_volume_and_mute(self):
         self.load(self.p1, "Album 20")
         self.rpc(self.p1, "mixer", "volume", 73)

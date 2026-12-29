@@ -19,6 +19,9 @@ use constant RECENT_KEPT => 200;
 use constant ROLE_ARTIST      => 1;
 use constant ROLE_ALBUMARTIST => 5;
 
+# The windows the plays are counted over, shortest first, each from a local midnight.
+my @VELOCITIES = qw(velocity_today velocity_30d velocity_1year);
+
 my $log = logger('plugin.lyriondashboard');
 
 my $historyState = '';
@@ -35,8 +38,9 @@ steps, so a step never pins Lyrion's write-ahead log.
 sub new {
 	my ($class, %args) = @_;
 
-	my ($day30, $year1, $calendar, $today) = $args{dbh}->selectrow_array(q{
-		SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', '-30 days', 'utc') AS INTEGER),
+	my ($midnight, $day30, $year1, $calendar, $today) = $args{dbh}->selectrow_array(q{
+		SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER),
+		       CAST(strftime('%s', 'now', 'localtime', 'start of day', '-30 days', 'utc') AS INTEGER),
 		       CAST(strftime('%s', 'now', 'localtime', 'start of day', '-1 year', 'utc') AS INTEGER),
 		       CAST(strftime('%s', 'now', 'localtime', 'start of day', '-364 days', 'utc') AS INTEGER),
 		       date('now', 'localtime')
@@ -47,14 +51,14 @@ sub new {
 		source   => $args{source},
 		apc      => $args{apc},
 		path     => $args{history},
-		starts   => [$day30, $year1],
+		starts   => [$midnight, $day30, $year1],
 		calendar => $calendar,
 		today    => $today,
 		phases   => [($args{apc} ? '_history' : ()), qw(_tracks _contributors _ratings _albums _totals)],
 		last     => 0,
 		rows     => FIRST_ROWS,
 		count    => { map { $_ => 0 } qw(songs played plays skips once few many lyrics) },
-		velocity => [0, 0],
+		velocity => [(0) x @VELOCITIES],
 		bits     => { map { $_ => '' } qw(
 			trackPlayed trackUnplayed albumPlayed albumUnplayed albumLast
 			artistSeen artistPlayed artistUnplayed anySeen anyPlayed anyUnplayed rated
@@ -174,7 +178,7 @@ sub _playWindows {
 	my $first   = $history ? $history->{first} : undef;
 	return [
 		map { [$_, $self->{starts}[$_], $first] }
-		grep { !$history || $self->_precedesHistory($_) } 0, 1
+		grep { !$history || $self->_precedesHistory($_) } 0 .. $#VELOCITIES
 	];
 }
 
@@ -309,8 +313,8 @@ sub _readHistory {
 		my ($first, $start) = $dbh->selectrow_array(
 			q{SELECT MIN(played), date(MIN(played), 'unixepoch', 'localtime') FROM play_history}
 		);
-		$self->{history} = { first => $first, start => $start, plays => [0, 0], days => {} };
-		$self->{last} = $self->{starts}[1] - 1;
+		$self->{history} = { first => $first, start => $start, plays => [(0) x @VELOCITIES], days => {} };
+		$self->{last} = $self->{starts}[-1] - 1;
 		return defined $first;
 	}
 
@@ -323,13 +327,12 @@ sub _readHistory {
 	return 0 if !defined $high;
 
 	my $rows = $dbh->selectall_arrayref($dbh->prepare_cached(q{
-		SELECT date(played, 'unixepoch', 'localtime'), COUNT(*), SUM(played >= ?), SUM(played >= ?)
+		SELECT date(played, 'unixepoch', 'localtime'), SUM(played >= ?), SUM(played >= ?), SUM(played >= ?), COUNT(*)
 		FROM play_history WHERE played > ? AND played <= ? GROUP BY 1
-	}), undef, $self->{starts}[0], $self->{calendar}, $self->{last}, $high);
+	}), undef, $self->{calendar}, @{ $self->{starts} }[0, 1], $self->{last}, $high);
 	for my $row (@$rows) {
-		my ($day, $year, $month, $calendar) = @$row;
-		$history->{plays}[0] += $month;
-		$history->{plays}[1] += $year;
+		my ($day, $calendar, @plays) = @$row;
+		$history->{plays}[$_] += $plays[$_] for 0 .. $#VELOCITIES;
 		$history->{days}{$day} += $calendar if $calendar;
 	}
 
@@ -416,10 +419,9 @@ sub _totals {
 			: undef,
 	);
 
-	my @velocities = qw(velocity_30d velocity_1year);
-	for my $index (0, 1) {
-		$stats{ $velocities[$index] } = $self->{velocity}[$index] + ($history ? $history->{plays}[$index] : 0);
-		$stats{"$velocities[$index]_partial"} =
+	for my $index (0 .. $#VELOCITIES) {
+		$stats{ $VELOCITIES[$index] } = $self->{velocity}[$index] + ($history ? $history->{plays}[$index] : 0);
+		$stats{"$VELOCITIES[$index]_partial"} =
 			$history && $self->_precedesHistory($index) ? JSON::XS::true : JSON::XS::false;
 	}
 

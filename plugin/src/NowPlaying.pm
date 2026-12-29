@@ -16,7 +16,7 @@ use Slim::Web::ImageProxy;
 
 use Plugins::LyrionDashboard::RateLimit;
 
-use constant STATUS_TAGS       => 'tags:aAldicKy';
+use constant STATUS_TAGS       => 'tags:aAldiqcKy';
 use constant LIBRARY_TRACK_TTL => 30;
 use constant REMOTE_TRACK_TTL  => 2;
 use constant REMOTE_COVER_SPEC => '512x512_o';
@@ -173,6 +173,7 @@ sub _describe {
 	my $song = $client->playingSong;
 	my ($artist) = grep { _filled($_) } @$track{qw(trackartist artist albumartist)};
 	my ($volume, $muted) = _volume($client);
+	my ($disc, $discCount) = _discPosition($track);
 
 	return {
 		playing     => _bool(!$player->{paused}),
@@ -186,6 +187,8 @@ sub _describe {
 		album       => $track->{album},
 		year        => _year($track->{year}),
 		disc_title  => _filled($track->{discsubtitle}) ? $track->{discsubtitle} : undef,
+		disc        => $disc,
+		disc_count  => $discCount,
 		coverid     => $track->{coverid},
 		artwork_url => $track->{artwork_url},
 		volume      => $volume,
@@ -271,9 +274,18 @@ sub _volume {
 }
 
 # Lyrion gives an unknown year as 0, and years as strings.
-sub _year {
+sub _year { return _integer($_[0]) || undef }
+
+# Known only for a numbered disc of an album that has several.
+sub _discPosition {
+	my ($track) = @_;
+	my ($disc, $count) = map { _integer($_) || 0 } @$track{qw(disc disccount)};
+	return $disc > 0 && $count > 1 ? ($disc, $count) : (undef, undef);
+}
+
+sub _integer {
 	my ($value) = @_;
-	return defined $value && $value =~ /^\s*([+-]?[0-9]+)\s*\z/ && $1 != 0 ? $1 + 0 : undef;
+	return defined $value && $value =~ /^\s*([+-]?[0-9]+)\s*\z/ ? $1 + 0 : undef;
 }
 
 sub _filled {
