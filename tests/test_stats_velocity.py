@@ -1,4 +1,4 @@
-"""Tests for the listening velocity (the last 30 days and 12 months): plays
+"""Tests for the listening velocity (today, the last 30 days and 12 months): plays
 from the Alternative Play Count history when it exists, otherwise tracks by
 their last genuine play."""
 # The temp-db + Flask-app scaffolding is intentionally the same as in the
@@ -10,6 +10,7 @@ import sqlite3
 import tempfile
 import time
 import unittest
+from datetime import datetime
 
 os.environ.setdefault("LYRION_HOST", "http://localhost:9000")
 os.environ.setdefault("DB_DIR", tempfile.mkdtemp())
@@ -119,6 +120,11 @@ class VelocityTest(unittest.TestCase):
             stats = _compute_stats()
         return stats["velocity_30d_partial"], stats["velocity_1year_partial"]
 
+    def _today(self):
+        with self.app.app_context():
+            stats = _compute_stats()
+        return stats["velocity_today"], stats["velocity_today_partial"]
+
     def _edit_history(self, sql, *params):
         conn = sqlite3.connect(self.history)
         conn.execute(sql, params)
@@ -163,6 +169,21 @@ class VelocityTest(unittest.TestCase):
     def test_lyrion_counters_ignore_the_history(self):
         self.app.config["PLAY_COUNTS_SOURCE"] = "lyrion"
         self.assertEqual(self._velocity(), (1, 2))
+
+    def test_today_counts_plays_since_local_midnight(self):
+        midnight = int(datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+        self.assertEqual(self._today(), (0, False))
+        for played in (midnight - 1, midnight, midnight):
+            self._edit_history("INSERT INTO play_history (urlmd5, played) VALUES ('m1', ?)", played)
+        self.assertEqual(self._today(), (2, False))
+
+    def test_today_without_the_history_counts_tracks_played_today(self):
+        os.unlink(self.history)
+        conn = sqlite3.connect(self.persist)
+        conn.execute("UPDATE alternativeplaycount SET lastPlayed = ? WHERE urlmd5 = 'm1'", (int(time.time()),))
+        conn.commit()
+        conn.close()
+        self.assertEqual(self._today(), (1, False))
 
 
 if __name__ == "__main__":

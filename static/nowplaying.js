@@ -1543,6 +1543,11 @@ document.addEventListener('animationstart', function (e) {
     breathing.forEach(function (a) { a.startTime = start; });
 });
 
+function discLabel(data) {
+    var position = data.disc_count ? data.disc + '/' + data.disc_count : '';
+    return [position, data.disc_title].filter(Boolean).join(' - ');
+}
+
 function render(data) {
     if (!data || !data.track_id) {
         nowPlaying.classList.add('is-empty');
@@ -1603,9 +1608,10 @@ function render(data) {
     el.album.textContent = data.album
         ? (data.year ? data.album + ' (' + data.year + ')' : data.album)
         : '';
-    el.discTitle.textContent = data.disc_title || '';
-    el.disc.title = data.disc_title || '';
-    el.disc.hidden = !data.disc_title;
+    var disc = discLabel(data);
+    el.discTitle.textContent = disc;
+    el.disc.title = disc;
+    el.disc.hidden = !disc;
 
     // Streams like a Deezer flow keep one track_id across songs, so the key
     // includes the visible metadata.

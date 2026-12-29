@@ -18,7 +18,7 @@ def _status(**extra):
     return {"result": {"mode": "play", "time": 12, "playlist_loop": [track]}}
 
 
-class NowPlayingDiscTitleTest(unittest.TestCase):
+class NowPlayingDiscTest(unittest.TestCase):
     def setUp(self):
         self.app = create_app()
 
@@ -27,10 +27,10 @@ class NowPlayingDiscTitleTest(unittest.TestCase):
                 patch.object(L, "lyrion_request", return_value=status) as request:
             return L.get_now_playing("cc:cc:01:fa:21:db"), request.call_args[0][0]
 
-    def test_status_requests_the_disc_tag(self):
+    def test_status_requests_the_disc_tags(self):
         _, payload = self._now_playing(_status())
         tags = payload["params"][1][3]
-        self.assertIn("i", tags.removeprefix("tags:"))
+        self.assertLessEqual(set("iq"), set(tags.removeprefix("tags:")))
 
     def test_disc_subtitle_is_the_disc_title(self):
         track, _ = self._now_playing(_status(discsubtitle="Live in Madrid"))
@@ -41,6 +41,17 @@ class NowPlayingDiscTitleTest(unittest.TestCase):
             with self.subTest(extra=extra):
                 track, _ = self._now_playing(_status(**extra))
                 self.assertIsNone(track["disc_title"])
+
+    def test_multi_disc_album_gives_the_disc_position(self):
+        track, _ = self._now_playing(_status(disccount="3"))
+        self.assertEqual((track["disc"], track["disc_count"]), (2, 3))
+
+    def test_no_disc_position_without_several_known_discs(self):
+        for extra in ({}, {"disccount": ""}, {"disc": "1", "disccount": 1},
+                      {"disc": None, "disccount": 2}, {"disc": "0", "disccount": 2}):
+            with self.subTest(extra=extra):
+                track, _ = self._now_playing(_status(**extra))
+                self.assertEqual((track["disc"], track["disc_count"]), (None, None))
 
 
 if __name__ == "__main__":
