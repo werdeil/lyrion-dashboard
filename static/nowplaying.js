@@ -705,10 +705,10 @@ function syncLyrics(forceScroll) {
     }
 }
 
-function versionLength(version) {
-    var secs = version && version.duration;
+function lengthLabel(duration) {
+    var secs = Math.round(duration || 0);
     if (!secs) { return ''; }
-    return ' \u00b7 ' + Math.floor(secs / 60) + ':' + ('0' + (Math.round(secs) % 60)).slice(-2);
+    return ' \u00b7 ' + Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
 }
 
 var PORTRAIT_MQ = '(max-width: 860px) and (orientation: portrait)';
@@ -762,16 +762,18 @@ fitCard();
 function updateSource() {
     if (!el.source) { return; }
     var version = versions[versionIdx];
-    var label = version && (lyricsHidden ? I18N.lyrics_hidden_chip : sourceLabel(version));
+    var trackLength = lengthLabel(currentTrack && currentTrack.duration);
+    var nothingFound = !version && !searching && !!trackLength;
+    var hiddenStop = version && lyricsHidden;
+    var label = hiddenStop || nothingFound ? I18N.lyrics_hidden_chip : version && sourceLabel(version);
     var synced = !!(label && lrcLines);
     var canCycle = versions.length > 0 && !searching;
     var ranked = versions.length > 1 && !searching;
     el.source.hidden = !label;
     el.source.disabled = !canCycle;
-    el.sourceLabel.textContent = searching ? I18N.searching : (label
-        ? label + (ranked && lyricsHidden ? ' (0/' + versions.length + ')' : '')
-            + (ranked && !lyricsHidden ? versionLength(version) + ' (' + (versionIdx + 1) + '/' + versions.length + ')' : '')
-        : '');
+    var length = version && !lyricsHidden ? lengthLabel(version.duration) : trackLength;
+    var rank = ranked ? ' (' + (lyricsHidden ? 0 : versionIdx + 1) + '/' + versions.length + ')' : '';
+    el.sourceLabel.textContent = searching ? I18N.searching : (label ? label + length + rank : '');
     el.source.classList.toggle('is-synced', synced);
     el.source.title = [
         synced ? I18N.lyrics_synced_hint : '',
@@ -1625,7 +1627,7 @@ function render(data) {
         loadRecent();
         showTrackStatsFor(data.track_id);
         syncCoverZoom();
-        versions = data.lyrics ? [{ text: data.lyrics, source: 'library' }] : [];
+        versions = data.lyrics ? [{ text: data.lyrics, source: 'library', duration: data.duration }] : [];
         versionIdx = data.lyrics ? 0 : -1;
         lyricsHidden = false;
         // Without library lyrics, fetchLyrics() below paints the search state.
