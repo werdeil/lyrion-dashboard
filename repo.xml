@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<extensions>
+	<details>
+		<title lang="EN">werdeil's Lyrion plugins</title>
+		<title lang="FR">Plugins Lyrion de werdeil</title>
+	</details>
+	<plugins>
+		<plugin name="LyrionDashboard" version="1.0.0" minTarget="8.5" maxTarget="*">
+			<title lang="EN">Lyrion Dashboard</title>
+			<title lang="FR">Lyrion Dashboard</title>
+			<desc lang="EN">A glanceable now-playing page with synced lyrics, recent plays and library statistics.</desc>
+			<desc lang="FR">Une page « en cours de lecture » à consulter d'un coup d'œil, avec paroles synchronisées, dernières écoutes et statistiques de la bibliothèque.</desc>
+			<creator>werdeil</creator>
+			<category>information</category>
+			<link>https://github.com/werdeil/lyrion-dashboard</link>
+			<icon>https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/plugin/src/HTML/EN/plugins/LyrionDashboard/html/images/icon.png</icon>
+			<url>https://github.com/werdeil/lyrion-dashboard/releases/download/v1.0.0/LyrionDashboard-1.0.0.zip</url>
+			<sha>682a3008ddcc0128bfa08b86ee15b9bc3999ba2b</sha>
+		</plugin>
+	</plugins>
+</extensions>
