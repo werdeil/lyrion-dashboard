@@ -8,12 +8,12 @@
 
     <string name="error_cannot_connect">Unable to reach the Lyrion Dashboard server. Check that it is running and that the URL is correct.</string>
     <string name="error_retry">Retry</string>
-    <string name="error_not_dashboard">This address is not a Lyrion Dashboard, or the dashboard is too old for this app and needs updating. The app only shows Lyrion Dashboard, a separate web app that runs next to your Lyrion server (port 1111 by default); it cannot open Lyrion itself (port 9000).</string>
+    <string name="error_not_dashboard">No Lyrion Dashboard answers at this address, or it is too old for this app and needs updating. This app shows Lyrion Dashboard, which has to be installed on your side first: as a plugin of your Lyrion server, or as a Docker container next to it. See github.com/werdeil/lyrion-dashboard</string>
 
     <string name="pref_category_server">Server</string>
     <string name="pref_server_url">Server URL</string>
-    <string name="pref_server_url_hint" translatable="false">http://192.168.1.10:1111</string>
-    <string name="pref_server_url_message">The address of Lyrion Dashboard (port 1111 by default), not of the Lyrion server</string>
+    <string name="pref_server_url_hint" translatable="false">http://192.168.1.10:9000/dashboard/</string>
+    <string name="pref_server_url_message">The address of your Lyrion server if it has the Lyrion Dashboard plugin (port 9000 by default), or of the Docker container (port 1111 by default)</string>
     <string name="pref_discover">Discover server</string>
     <string name="pref_discover_summary">Search for a Lyrion Music Server on the local network</string>
 
@@ -28,9 +28,16 @@
     <string name="discover_in_progress">Searching for Lyrion servers…</string>
     <string name="discover_no_server">No Lyrion server found on the network</string>
     <string name="discover_choose_server">Choose a server</string>
-    <string name="discover_url_set">Server URL set to %1$s — adjust the port if the app runs elsewhere</string>
-    <string name="discover_no_dashboard">This Lyrion server has no Lyrion Dashboard on port 1111. Install the dashboard next to it, or enter its address by hand if it runs elsewhere.</string>
+    <string name="discover_url_set">Lyrion Dashboard found at %1$s</string>
+    <string name="discover_no_dashboard">This Lyrion server is there, but Lyrion Dashboard is not installed. Install it as a plugin of the server, or as a Docker container next to it: see github.com/werdeil/lyrion-dashboard. If it runs on another machine, enter its address by hand.</string>
 
     <string name="check_in_progress">Checking the server…</string>
     <string name="check_refused_title">Server URL not saved</string>
+
+    <string name="error_login">Your Lyrion server asks for a password, or refused the saved one. Open the settings and confirm the server URL to enter it again.</string>
+    <string name="login_title">Password required</string>
+    <string name="login_message">Your Lyrion server is protected. Enter the username and password set in its security settings.</string>
+    <string name="login_refused">The server refused this username or password.</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
 </resources>

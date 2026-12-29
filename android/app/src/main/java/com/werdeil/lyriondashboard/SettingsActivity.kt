@@ -2,6 +2,7 @@ package com.werdeil.lyriondashboard
 
 import android.os.Bundle
 import android.text.InputType
+import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -52,7 +53,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (raw.isEmpty()) {
                         true
                     } else {
-                        verifyAndSave(raw, onSaved = null, onNotDashboard = R.string.error_not_dashboard)
+                        verifyAndSave(DashboardProbe.addressesFor(raw), onNotDashboard = R.string.error_not_dashboard)
                         false
                     }
                 }
@@ -119,10 +120,9 @@ class SettingsActivity : AppCompatActivity() {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.discover_choose_server)
                 .setItems(labels) { _, which ->
-                    val url = "http://${servers[which].host}:$DEFAULT_APP_PORT"
+                    val server = servers[which]
                     verifyAndSave(
-                        url,
-                        onSaved = getString(R.string.discover_url_set, url),
+                        DashboardProbe.addressesFor(server.host, server.httpPort),
                         onNotDashboard = R.string.discover_no_dashboard
                     )
                 }
@@ -131,35 +131,53 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         /**
-         * Stores [raw] as the server URL only if a Lyrion Dashboard answers
-         * there; otherwise explains why in a dialog and keeps the old value.
+         * Stores the first of [urls] where a Lyrion Dashboard answers, with the
+         * account it took; otherwise explains why in a dialog and keeps the old value.
          */
-        private fun verifyAndSave(raw: String, onSaved: String?, onNotDashboard: Int) {
-            val url = DashboardProbe.normalize(raw)
+        private fun verifyAndSave(urls: List<String>, onNotDashboard: Int, credentials: Credentials? = null) {
             val progress = AlertDialog.Builder(requireContext())
                 .setMessage(R.string.check_in_progress)
                 .setCancelable(false)
                 .show()
 
             executor.execute {
-                val result = DashboardProbe.check(url)
+                val finding = DashboardProbe.find(urls, credentials)
                 activity?.runOnUiThread {
                     if (!isAdded) {
                         return@runOnUiThread
                     }
                     progress.dismiss()
-                    when (result) {
+                    when (finding.result) {
                         DashboardProbe.Result.DASHBOARD -> {
-                            findPreference<EditTextPreference>(MainActivity.PREF_SERVER_URL)?.text = raw
-                            onSaved?.let {
-                                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
-                            }
+                            findPreference<EditTextPreference>(MainActivity.PREF_SERVER_URL)?.text = finding.url
+                            MainActivity.saveCredentials(requireContext(), credentials)
+                            MainActivity.pendingReload = true
+                            val message = getString(R.string.discover_url_set, finding.url)
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                        }
+                        DashboardProbe.Result.LOGIN_REQUIRED -> askCredentials(refused = credentials != null) {
+                            verifyAndSave(urls, onNotDashboard, it)
                         }
                         DashboardProbe.Result.NOT_DASHBOARD -> showRefusal(onNotDashboard)
                         DashboardProbe.Result.UNREACHABLE -> showRefusal(R.string.error_cannot_connect)
                     }
                 }
             }
+        }
+
+        private fun askCredentials(refused: Boolean, onEntered: (Credentials) -> Unit) {
+            val view = layoutInflater.inflate(R.layout.dialog_login, null)
+            val username = view.findViewById<EditText>(R.id.login_username)
+            val password = view.findViewById<EditText>(R.id.login_password)
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.login_title)
+                .setMessage(if (refused) R.string.login_refused else R.string.login_message)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    onEntered(Credentials(username.text.toString(), password.text.toString()))
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
 
         private fun showRefusal(messageRes: Int) {
@@ -174,9 +192,6 @@ class SettingsActivity : AppCompatActivity() {
             private const val PREF_DISCOVER = "discover"
             private const val PREF_RELOAD = "reload"
             private const val PREF_QUIT = "quit"
-
-            /** Default port of the Lyrion Dashboard Flask app (see config.py). */
-            private const val DEFAULT_APP_PORT = 1111
         }
     }
 }

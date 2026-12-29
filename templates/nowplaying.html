@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-lyrion-host="{{ lyrion_host or '' }}">
+<body>
     <h1 class="visually-hidden">Lyrion Dashboard</h1>
     {# App-only header: on the web the branding lives in the tab title and the
        Lyrion link on the player name, so nowplaying.js reveals this bar (via
@@ -19,7 +19,7 @@
         </a>
         <p class="page-title" aria-hidden="true">
             <img class="page-logo" src="{{ url_for('static', filename='favicon.svg') }}" alt="">
-            Lyrion Dashboard
+            <span id="app-title">Lyrion Dashboard</span>
         </p>
         <a class="lyrion-link" id="lyrion-link"
            href="{{ (lyrion_host ~ '/material/') if lyrion_host else '#' }}"

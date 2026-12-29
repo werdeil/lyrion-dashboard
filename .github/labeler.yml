@@ -22,6 +22,10 @@ android:
   - changed-files:
       - any-glob-to-any-file: ["android/**", "fastlane/**"]
 
+plugin:
+  - changed-files:
+      - any-glob-to-any-file: ["plugin/**"]
+
 i18n:
   - changed-files:
       - any-glob-to-any-file: ["i18n.py"]

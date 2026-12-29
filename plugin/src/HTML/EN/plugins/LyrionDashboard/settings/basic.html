@@ -1,0 +1,36 @@
+[% PROCESS settings/header.html %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD" desc="" %]
+		<a href="/dashboard/" target="_blank">[% "PLUGIN_LYRIONDASHBOARD_OPEN" | string %]</a>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS" desc="PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_DESC" %]
+		<select class="stdedit" name="pref_playCountsSource" id="playCountsSource">
+			<option value="auto" [% IF prefs.pref_playCountsSource != 'lyrion' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_AUTO" | string %]</option>
+			<option value="lyrion" [% IF prefs.pref_playCountsSource == 'lyrion' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_PLAYCOUNTS_LYRION" | string %]</option>
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_LYRICS" desc="PLUGIN_LYRIONDASHBOARD_LYRICS_DESC" %]
+		<select class="stdedit" name="pref_lyricsProviders" id="lyricsProviders">
+			<option value="lrclib,netease" [% IF prefs.pref_lyricsProviders == 'lrclib,netease' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_LYRICS_LRCLIB_NETEASE" | string %]</option>
+			<option value="netease,lrclib" [% IF prefs.pref_lyricsProviders == 'netease,lrclib' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_LYRICS_NETEASE_LRCLIB" | string %]</option>
+			<option value="lrclib" [% IF prefs.pref_lyricsProviders == 'lrclib' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_LYRICS_LRCLIB" | string %]</option>
+			<option value="netease" [% IF prefs.pref_lyricsProviders == 'netease' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_LYRICS_NETEASE" | string %]</option>
+			<option value="" [% IF prefs.pref_lyricsProviders == '' %]selected[% END %]>[% "PLUGIN_LYRIONDASHBOARD_LYRICS_NONE" | string %]</option>
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_TOLERANCE" desc="PLUGIN_LYRIONDASHBOARD_TOLERANCE_DESC" %]
+		<input type="text" class="stdedit" name="pref_durationTolerance" id="durationTolerance" value="[% prefs.pref_durationTolerance | html %]" size="6">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT" desc="PLUGIN_LYRIONDASHBOARD_LRCLIB_TIMEOUT_DESC" %]
+		<input type="text" class="stdedit" name="pref_lrclibTimeout" id="lrclibTimeout" value="[% prefs.pref_lrclibTimeout | html %]" size="6">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_LYRIONDASHBOARD_PAUSE_TIMEOUT" desc="PLUGIN_LYRIONDASHBOARD_PAUSE_TIMEOUT_DESC" %]
+		<input type="text" class="stdedit" name="pref_pauseTimeout" id="pauseTimeout" value="[% prefs.pref_pauseTimeout | html %]" size="6">
+	[% END %]
+
+[% PROCESS settings/footer.html %]

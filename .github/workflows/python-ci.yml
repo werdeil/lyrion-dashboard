@@ -77,7 +77,7 @@ jobs:
       # Known, accepted findings carry an inline `# nosec` with justification
       # (see the security audit in PR #15); anything new fails the job.
       - name: Scan code for dangerous patterns (bandit)
-        run: bandit -r . -x ./tests
+        run: bandit -r . -x ./tests,./plugin/t
 
   lint:
     name: Lint (pylint)
@@ -99,4 +99,4 @@ jobs:
           pip install -r requirements.txt playwright pylint
 
       - name: Run pylint
-        run: pylint app.py config.py i18n.py logsetup.py routes services scripts tests
+        run: pylint app.py config.py i18n.py logsetup.py routes services scripts tests plugin/build.py plugin/t/*.py

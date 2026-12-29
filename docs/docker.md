@@ -2,6 +2,8 @@
 
 # Docker
 
+**The Docker version is deprecated in favour of the [Lyrion plugin](../plugin/README.md#moving-from-docker).** It gets fixes, but no new features, and a future major version will stop publishing the image. That will be announced in a release beforehand; images already published stay available.
+
 The dashboard ships as a container image on the GitHub Container Registry: `ghcr.io/werdeil/lyrion-dashboard`. Installing it needs no clone of this repository — one `docker-compose.yml` carrying your Lyrion URL and data directory, and `docker compose up -d`.
 
 That compose file is yours once downloaded: change the port, the volumes, the restart policy, drop the service into a larger stack. Nothing has to stay in sync with this repository.

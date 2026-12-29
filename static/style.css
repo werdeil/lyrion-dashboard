@@ -323,6 +323,10 @@ hr {
     margin: 8px 0 10px;
 }
 
+.listening-calendar[hidden] {
+    display: none;
+}
+
 .calendar-months,
 .calendar-days {
     display: grid;

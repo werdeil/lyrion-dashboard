@@ -1,5 +1,7 @@
 Application compagnon de l'application web Lyrion Dashboard, une vue « lecture en cours » auto-hébergée pour Lyrion Music Server (anciennement Logitech Media Server / Squeezebox).
 
+Avant d'installer : cette application est un écran pour Lyrion Dashboard, à installer d'abord sur votre serveur Lyrion. Le plus simple est son plugin Lyrion, ajouté depuis les réglages du serveur ; un conteneur Docker convient aussi. Instructions : https://github.com/werdeil/lyrion-dashboard
+
 Fonctionnalités :
 
 * Lecture en cours : pochette, titre, artiste et album du lecteur actif, rafraîchis en direct, avec une couleur d'accent dérivée de la pochette
@@ -7,5 +9,3 @@ Fonctionnalités :
 * Statistiques de la bibliothèque (albums, artistes, écoutes, genres…)
 * Découverte automatique du serveur Lyrion sur le réseau local
 * Écran maintenu allumé pendant l'affichage (configurable)
-
-Cette application nécessite une instance du serveur Lyrion Dashboard sur votre réseau — voir la page du projet pour l'installation.

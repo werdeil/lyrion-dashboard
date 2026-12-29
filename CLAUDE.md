@@ -39,12 +39,12 @@ python -m compileall .
 
 # Lint (pylint) — install the requirements + playwright so imports resolve
 pip install -r requirements.txt playwright pylint
-pylint app.py config.py i18n.py logsetup.py routes services scripts tests
+pylint app.py config.py i18n.py logsetup.py routes services scripts tests plugin/build.py plugin/t/*.py
 
 # Security (security job) — accepted findings carry an inline `# nosec`; new ones fail
 pip install pip-audit bandit
 pip-audit
-bandit -r . -x ./tests
+bandit -r . -x ./tests,./plugin/t
 
 # Frontend/shell lint — web-ci.yml
 npx --yes eslint@9 static/*.js
@@ -91,6 +91,12 @@ The UI is fully bilingual. `i18n.py` is the single source of truth for UI string
 ### Scripts (`scripts/`)
 
 `generate_screenshots.py` regenerates the images under `docs/screenshots/` — the README header and the demo gallery — with mocked Lyrion/DB layers and headless Chromium. It needs `requirements.txt` plus playwright.
+
+### Lyrion plugin (`plugin/`)
+
+The plugin is the recommended install and where new features go. The Flask app is deprecated: it gets fixes only, until a future major version removes it.
+
+A Perl port of the app that runs inside Lyrion 8.5+, serving the same page at `/dashboard/`. The Flask app is its specification: `static/`, `i18n.py` and `templates/nowplaying.html` are shared through `plugin/build.py`, and a fix to a JSON endpoint, a statistic or the lyrics rules has to land on both sides, as the plugin's tests compare the two. Nothing there may block Lyrion's single event loop. **See `plugin/DEVELOPMENT.md`.**
 
 ## Code style & comments
 

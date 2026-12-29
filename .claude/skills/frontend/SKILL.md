@@ -17,6 +17,7 @@ The page is plain ES5-ish JavaScript and hand-written CSS — **no framework, no
 - `static/nowplaying.js` — all page behaviour (~1300 lines, one file).
 - `static/style.css` — all styling.
 - `templates/nowplaying.html` — the Jinja page. `templates/_icons.html` — reusable inline-SVG icon macros (`{% import "_icons.html" as icons %}`).
+- `plugin/build.py` derives the plugin's Template Toolkit page from these two Jinja files: icons, loops and URLs are rendered at build time, and an `{% if %}` may only test one `stats.` value, optionally negated, or the build fails. `plugin/t/page_test.py` compares the two pages' DOM.
 - `DEV=1 python app.py` live-reloads templates and disables static caching, so HTML/CSS/JS edits show on a plain refresh (see `config.py`).
 
 The control that resumes the karaoke follow wears `lyrics_sync_icon`, freed when the auto-search switch went: a circular-arrow glyph there read as a second refresh button next to the real one.
@@ -38,8 +39,9 @@ Match the existing style: `var`, small named `function`s, `try/catch` around `lo
 Nothing is hardcoded in the JS that the server already knows:
 
 - **i18n** — the template serializes the chosen-language dict into a `<script id="i18n-data" type="application/json">` block; the JS reads it once as `I18N` and uses `I18N.some_key` for every dynamic string. Never hardcode a display string in JS — add a key in `i18n.py` (both `fr` and `en`) and read it from `I18N`. See the `i18n` skill.
-- **Server host** — `document.body.dataset.lyrionHost` (`LYRION_HOST`).
+- **Lyrion's address** — the `href` the server rendered on `#lyrion-link` (`LYRION_BASE` in the JS), `#` when it knows none. Android gets an `intent://` link only when that address is Material's.
 - **Live state** — the JSON endpoints: `/now-playing.json` (polled), `/stats.json`, `/track-stats.json`, `/lyrics.json`, `/mosaic-covers.json`, `/recent-covers.json`.
+- **Relative URLs only** — the JS writes `cover/…`, `static/…`, `now-playing.json`, never a leading `/`: the same file serves the Flask app at `/` and the Lyrion plugin at `/dashboard/`.
 - **DOM handles** — collected once into the `el = { ... }` object by id; reuse those, don't re-query.
 
 ## The polling loop
@@ -168,7 +170,7 @@ Two traps, both of which quietly yield wrong numbers rather than an error:
 
 ## Android bridge
 
-Inside the Android WebView a native object `window.LyrionApp` is injected. The JS detects it (kept in `APP_BRIDGE`), adds `body.in-app`, reveals the header menu button, and wires it to `bridge.openMenu()` / `openSettings()`. Pull-to-refresh is app-only too: a downward drag starting anywhere on a compact page, or in the card's cover/meta zone elsewhere (`PULL_ZONE`, so never a lyrics box that scrolls), rides the `#np-pull` badge down from the card's top edge and calls `bridge.reload()` past `PULL_TRIGGER`, which reloads through the shell so a server that has gone away lands on the native error view. The gesture only starts with the page and the card both at their top, and the `touchmove` listener is non-passive because suppressing the WebView's overscroll needs `preventDefault()`. On Android, the "open in Lyrion" links become `intent://` URLs targeting the LMS Material app. Guard any app-only behaviour behind the presence of the bridge, as the existing code does.
+Inside the Android WebView a native object `window.LyrionApp` is injected. The JS detects it (kept in `APP_BRIDGE`), adds `body.in-app`, reveals the header menu button, titles the header with `bridge.appName()` when the shell has it, and wires it to `bridge.openMenu()` / `openSettings()`. Pull-to-refresh is app-only too: a downward drag starting anywhere on a compact page, or in the card's cover/meta zone elsewhere (`PULL_ZONE`, so never a lyrics box that scrolls), rides the `#np-pull` badge down from the card's top edge and calls `bridge.reload()` past `PULL_TRIGGER`, which reloads through the shell so a server that has gone away lands on the native error view. The gesture only starts with the page and the card both at their top, and the `touchmove` listener is non-passive because suppressing the WebView's overscroll needs `preventDefault()`. On Android, the "open in Lyrion" links become `intent://` URLs targeting the LMS Material app. Guard any app-only behaviour behind the presence of the bridge, as the existing code does.
 
 ## Regenerate the screenshots after a visual change
 
