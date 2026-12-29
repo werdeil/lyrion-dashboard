@@ -9,7 +9,6 @@ All configuration comes from environment variables, read once at start-up. Under
 | `LYRION_HOST` | Lyrion server URL (e.g. `https://lyrion.local:9000`) | -- |
 | `LYRION_DATA_DIR` | Lyrion's data directory, the one holding its `prefs/` and `cache/` | `/lyrion` in the image |
 | `PLAY_COUNTS_SOURCE` | Where play counts come from: `auto` (Alternative Play Count when installed, Lyrion's own counters otherwise) or `lyrion` (always Lyrion's counters) | `auto` |
-| `CUSTOM_DATA_DIR` | Generated files directory | `/opt/scripts/custom_data` |
 | `LYRICS_PROVIDERS` | Web lyrics providers, tried in order (`lrclib`, `netease`, `genius`); empty disables the web search entirely | `lrclib,netease,genius` |
 | `LRCLIB_TIMEOUT` | LRCLIB request timeout, in seconds | `15` |
 | `PAUSE_TIMEOUT` | How long, in seconds, a paused track stays on screen before the dashboard returns to its empty state; `0` treats a pause like a stop | `300` |

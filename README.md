@@ -18,7 +18,6 @@
 - **Synced lyrics** -- Lyrics with LRC timestamps scroll line by line in time with playback, karaoke-style. On a phone held upright the card shares the screen with the statistics; a tap on the lyrics gives it all of it, another brings the statistics back. A track tagged `[Instrumental]`, one without lyrics anywhere, or one whose lyrics you hid shows a record spinning with its cover as the label instead, stopped while playback is paused.
 - **Web lyrics fallback** -- LRCLIB, NetEase Cloud Music and Genius are queried for every playing track: they fill in what the library is missing and upgrade its plain text to a synced version when one exists. The provenance line under the lyrics then switches between everything found for the track — your library's own text and each upload the providers returned — so a wrong text in your tags, or a take whose words don't match the recording, can be read against the alternatives. Its last stop hides the lyrics when none of them fits; that is remembered on the device until another version of the track turns up. Set `LYRICS_PROVIDERS` to an empty value to stop the app calling out at all.
 - **Library statistics** -- Albums, artists, played/unplayed tracks and how deep the replays go, genres, ratings, lyrics, 30-day listening velocity, and a listening calendar — recent months day by day, the year week by week — when the Alternative Play Count plugin keeps its play history. While a track plays, a tinted box under the calendar gives its own figures: plays, last played, skips and when it was added.
-- **File server** -- Serves files from a configurable directory.
 - **Android app** -- A thin WebView wrapper (same principle as [lms-material-app](https://github.com/CDrummond/lms-material-app)) with LMS auto-discovery, published on [F-Droid](https://f-droid.org/packages/com.werdeil.lyriondashboard/), see [`android/`](android/README.md).
 
 ## Demo
@@ -78,7 +77,7 @@ A signed APK is also attached to each [GitHub release](https://github.com/werdei
 
 ## Security
 
-The dashboard has **no authentication, by design**: it is a glanceable, always-on display meant for a **trusted home LAN**. Anyone who can reach the port can see what is playing in real time (presence information), read the library statistics and download everything under `CUSTOM_DATA_DIR` (`/files/`).
+The dashboard has **no authentication, by design**: it is a glanceable, always-on display meant for a **trusted home LAN**. Anyone who can reach the port can see what is playing in real time (presence information) and read the library statistics.
 
 - Never expose the port directly to the Internet (no port forwarding, no public reverse proxy).
 - For remote access, join the LAN instead of opening the dashboard up: a VPN such as WireGuard or Tailscale keeps it LAN-only while your devices connect from anywhere.
