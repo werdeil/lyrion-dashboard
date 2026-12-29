@@ -80,7 +80,7 @@ def _stats():
         "songs_total_skips_apc": 1873, "apc_available": True,
         "songs_played_once": 3961, "songs_played_2_4": 3742, "songs_played_5_plus": 1227,
         "genres": 58, "rated_songs": 1024, "songs_with_lyrics": 6725,
-        "velocity_30d": 412, "velocity_1year": 3980,
+        "velocity_today": 9, "velocity_30d": 412, "velocity_1year": 3980,
     }
     for key, total in [
         ("albums_played", "albums_total"),
@@ -123,6 +123,8 @@ FAKE_STATS["listening_calendar"] = _listening_calendar()
 FAKE_STATS["velocity_1year"] = sum(FAKE_STATS["listening_calendar"]["days"].values()) + 184
 FAKE_STATS["velocity_1year_partial"] = True
 FAKE_STATS["velocity_30d_partial"] = False
+FAKE_STATS["velocity_today_partial"] = False
+FAKE_STATS["velocity_today"] = FAKE_STATS["listening_calendar"]["days"].get("2026-10-15", 0)
 FAKE_STATS["velocity_30d"] = sum(
     plays for day, plays in FAKE_STATS["listening_calendar"]["days"].items() if day >= "2026-09-16"
 )
