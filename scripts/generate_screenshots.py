@@ -174,6 +174,7 @@ TRACKS = {
             "playing": True, "mode": "play", "time": 46.5, "duration": 214,
             "track_id": 1001, "title": "Horizon bleu", "artist": "Nova Ondine",
             "album": "Marées", "coverid": COVER_ROSE, "artwork_url": None,
+            "disc_title": "Marée haute", "disc": 1, "disc_count": 2,
             "player_name": "Salon", "player_id": "aa:bb:cc:dd:ee:01",
             "volume": 42, "muted": False,
         },
