@@ -18,6 +18,9 @@ var APP_BRIDGE = window.LyrionApp;
     if (appMenu && bridge && (bridge.openMenu || bridge.openSettings)) {
         document.body.classList.add('in-app');
         appMenu.hidden = false;
+        if (bridge.appName) {
+            document.getElementById('app-title').textContent = bridge.appName();
+        }
         appMenu.addEventListener('click', function (e) {
             e.preventDefault();
             if (bridge.openMenu) {

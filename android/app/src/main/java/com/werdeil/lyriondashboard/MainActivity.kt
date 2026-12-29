@@ -237,6 +237,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun appName(): String = getString(R.string.app_name)
+
+        @JavascriptInterface
         fun reload() {
             runOnUiThread { this@MainActivity.reload() }
         }

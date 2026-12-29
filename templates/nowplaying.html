@@ -19,7 +19,7 @@
         </a>
         <p class="page-title" aria-hidden="true">
             <img class="page-logo" src="{{ url_for('static', filename='favicon.svg') }}" alt="">
-            Lyrion Dashboard
+            <span id="app-title">Lyrion Dashboard</span>
         </p>
         <a class="lyrion-link" id="lyrion-link"
            href="{{ (lyrion_host ~ '/material/') if lyrion_host else '#' }}"
