@@ -43,7 +43,15 @@ python plugin/build.py --zip                       # plugin/dist/LyrionDashboard
 python plugin/build.py --repo-xml {url of the zip}  # also writes the repo.xml of an extension repository
 ```
 
-`build.py` needs jinja2, which `requirements.txt` brings in. For development, link `plugin/dist/LyrionDashboard` into Lyrion's folder for manual plugins (see the [plugin page](README.md#installation)); Perl changes need a restart of Lyrion.
+`build.py` needs jinja2, which `requirements.txt` brings in.
+
+To try a change on a server in use, build the development variant into Lyrion's folder for manual plugins (see the [plugin page](README.md#installation)):
+
+```bash
+python plugin/build.py --dev --dest {manual plugins folder}/LyrionDashboardDev
+```
+
+It is a separate plugin, "Lyrion Dashboard (dev)" at `/dashboard-dev/`, with its own settings, so the released one keeps running beside it. Both pages share the browser's storage: the pinned player and the hidden lyrics are common to the two. A change to `static/` shows on a reload once rebuilt; anything else needs a restart of Lyrion. `build.py` makes the variant by renaming, so a new name or address in `plugin/src/` that must not clash belongs in `_rename_for_dev`.
 
 The offline tests compare the Perl modules with the Python ones and need a checkout of [Lyrion](https://github.com/LMS-Community/slimserver), whose bundled modules they load:
 
