@@ -104,6 +104,18 @@ def _load_build():
     return module
 
 
+class DevBuildTest(unittest.TestCase):
+    def test_shares_no_name_with_the_released_plugin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = _load_build().build(Path(directory) / "LyrionDashboardDev", dev=True)
+            texts = {path.relative_to(target): path.read_text(encoding="utf-8")
+                     for path in target.rglob("*") if path.suffix in (".pm", ".html", ".xml", ".txt")}
+            for path, text in texts.items():
+                self.assertNotRegex(text, r"(?i)lyriondashboard(?!dev)|(?<!lyrion)/dashboard(?!-dev)", path)
+            self.assertIn("\tEN\tLyrion Dashboard (dev)\n", texts[Path("strings.txt")])
+            self.assertTrue((target / "HTML/EN/plugins/LyrionDashboardDev/settings/basic.html").is_file())
+
+
 @unittest.skipUnless(os.environ.get("LYRION_SOURCE"), "LYRION_SOURCE names no Lyrion source tree")
 class PageTest(unittest.TestCase):
     maxDiff = None

@@ -14,6 +14,7 @@ from jinja2 import Environment, FileSystemLoader
 PLUGIN = Path(__file__).resolve().parent
 REPO = PLUGIN.parent
 NAME = "LyrionDashboard"
+DEV_NAME = f"{NAME}Dev"
 REPOSITORY_TITLES = {"EN": "werdeil's Lyrion plugins", "FR": "Plugins Lyrion de werdeil"}
 ICON_BASE = "https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/plugin/src/HTML/EN/"
 
@@ -80,10 +81,31 @@ def _page_template():
     return page.replace("LYRION_HOST/material/", "[% lyrionUrl %]").replace("LYRION_HOST", "")
 
 
-def build(target):
+def _rename_for_dev(target):
+    """Give the plugin in `target` its own name, address and settings, so it runs beside the released one."""
+    names = (
+        (NAME, DEV_NAME),
+        ("PLUGIN_LYRIONDASHBOARD", "PLUGIN_LYRIONDASHBOARDDEV"),
+        ("plugin.lyriondashboard", "plugin.lyriondashboarddev"),
+        ("/dashboard", "/dashboard-dev"),
+        ("\tLyrion Dashboard\n", "\tLyrion Dashboard (dev)\n"),
+        ("<id>5b1c8e0a-", "<id>5b1c8e0b-"),
+    )
+    for path in target.rglob("*"):
+        if path.suffix in (".pm", ".html", ".xml", ".txt") and "static" not in path.relative_to(target).parts:
+            text = path.read_text(encoding="utf-8")
+            for released, dev in names:
+                text = text.replace(released, dev)
+            path.write_text(text, encoding="utf-8")
+    pages = target / "HTML" / "EN" / "plugins"
+    (pages / NAME).rename(pages / DEV_NAME)
+
+
+def build(target, dev=False):
     """Rebuild the plugin directory `target` in place and return its path.
 
-    The directory itself is kept, so a server that links to it sees the new files."""
+    The directory itself is kept, so a server that links to it sees the new files.
+    With `dev`, the plugin installs beside the released one, at /dashboard-dev/."""
     target.mkdir(parents=True, exist_ok=True)
     for child in target.iterdir():
         if child.is_dir():
@@ -98,6 +120,8 @@ def build(target):
     (target / "templates").mkdir()
     (target / "templates" / "nowplaying.tt").write_text(_page_template(), encoding="utf-8")
     shutil.copy(REPO / "LICENSE", target)
+    if dev:
+        _rename_for_dev(target)
     return target
 
 
@@ -155,12 +179,16 @@ def write_repository(target, archive, url):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dest", type=Path, default=PLUGIN / "dist" / NAME, help="directory to assemble the plugin in")
+    parser.add_argument("--dest", type=Path, help="directory to assemble the plugin in")
+    parser.add_argument("--dev", action="store_true",
+                        help=f"build {DEV_NAME}, which runs beside the released plugin at /dashboard-dev/")
     parser.add_argument("--zip", action="store_true", help="also write the installable archive")
     parser.add_argument("--repo-xml", metavar="URL",
                         help="also write the archive, and the repo.xml announcing it at this download address")
     args = parser.parse_args()
-    built = build(args.dest)
+    if args.dev and (args.zip or args.repo_xml):
+        parser.error("--dev builds a directory only")
+    built = build(args.dest or PLUGIN / "dist" / (DEV_NAME if args.dev else NAME), args.dev)
     print(built)
     if args.zip or args.repo_xml:
         zipped = package(built)
