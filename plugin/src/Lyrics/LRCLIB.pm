@@ -13,7 +13,7 @@ use Plugins::LyrionDashboard::Lyrics::Match qw(byLength dropArticle durationClos
 
 use constant {
 	SITE            => $ENV{LD_LRCLIB_SITE} || 'https://lrclib.net',
-	USER_AGENT      => 'lyrion-custom-data (https://github.com/werdeil)',
+	USER_AGENT      => 'lyrion-dashboard (https://github.com/werdeil)',
 	DEFAULT_TIMEOUT => 15,
 	# Each version carries a full lyrics body into the cache.
 	MAX_VERSIONS    => 5,

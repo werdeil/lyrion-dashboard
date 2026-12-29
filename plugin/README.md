@@ -26,7 +26,6 @@ Logs go to Lyrion's own log, under `plugin.lyriondashboard`.
 ## Differences with the Docker version
 
 - Lyrics come from the library, LRCLIB and NetEase; Genius is not included.
-- There is no `/files/` server.
 - The page is up only while Lyrion is, and shares its password if one is set.
 
 ## Moving from Docker
@@ -45,15 +44,14 @@ Nothing has to be exported: the dashboard only reads Lyrion's data, so the plugi
 | `LRCLIB_TIMEOUT`, `PAUSE_TIMEOUT` | Settings of the same name |
 | `TZ` | Lyrion's own time zone |
 | `LOG_LEVEL` | Lyrion's logging settings, `plugin.lyriondashboard` |
-| `CUSTOM_DATA_DIR` | No equivalent |
-| `MUSIXMATCH_TOKEN` | No longer used, Musixmatch is not supported any more |
+| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR` | No longer used: Musixmatch and the `/files/` server were removed from both versions |
 
 3. Point your bookmarks and widgets at the new address: `http://your-server:1111/stats.json` becomes `http://your-server:9000/dashboard/stats.json`.
 4. Stop the container with `docker compose down`.
 
 The Android app, from version 1.0.0, moves to the plugin by itself once the container no longer answers, when both ran on the same machine. The browser remembers the chosen player and the lyrics you hid per address, so those two start afresh.
 
-Genius and `/files/` have no equivalent in the plugin, and the [Docker version is deprecated](../docs/docker.md): it gets fixes, but no new features.
+Genius has no equivalent in the plugin, and the [Docker version is deprecated](../docs/docker.md): it gets fixes, but no new features.
 
 ## Statistics on a large library
 
