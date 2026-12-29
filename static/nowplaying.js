@@ -762,13 +762,16 @@ fitCard();
 function updateSource() {
     if (!el.source) { return; }
     var version = versions[versionIdx];
-    var label = version && (lyricsHidden ? I18N.lyrics_hidden_chip : sourceLabel(version));
+    var trackLength = lengthLabel(currentTrack && currentTrack.duration);
+    var nothingFound = !version && !searching && !!trackLength;
+    var hiddenStop = version && lyricsHidden;
+    var label = hiddenStop || nothingFound ? I18N.lyrics_hidden_chip : version && sourceLabel(version);
     var synced = !!(label && lrcLines);
     var canCycle = versions.length > 0 && !searching;
     var ranked = versions.length > 1 && !searching;
     el.source.hidden = !label;
     el.source.disabled = !canCycle;
-    var length = label ? lengthLabel(lyricsHidden ? currentTrack.duration : version.duration) : '';
+    var length = version && !lyricsHidden ? lengthLabel(version.duration) : trackLength;
     var rank = ranked ? ' (' + (lyricsHidden ? 0 : versionIdx + 1) + '/' + versions.length + ')' : '';
     el.sourceLabel.textContent = searching ? I18N.searching : (label ? label + length + rank : '');
     el.source.classList.toggle('is-synced', synced);
