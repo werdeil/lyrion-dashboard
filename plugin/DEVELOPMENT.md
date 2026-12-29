@@ -25,7 +25,7 @@ Page and API live under `/dashboard/`; `/dashboard` redirects there. Static file
 
 ## Deliberate differences
 
-- No Musixmatch, no Genius, no `/files/`, no `/log-level` (Lyrion's own logging settings), no environment configuration.
+- No Genius, no `/files/`, no `/log-level` (Lyrion's own logging settings), no environment configuration.
 - `/health` gives `{"status":"ok","app":"lyrion-dashboard","version":...}` at `/dashboard/health`.
 - The lyrics cache holds 200 searches instead of 1000.
 - A pause expires from the moment the player paused, not from the first poll that sees it.

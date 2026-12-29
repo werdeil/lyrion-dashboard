@@ -25,7 +25,7 @@ Les journaux vont dans celui de Lyrion, sous `plugin.lyriondashboard`.
 
 ## Différences avec la version Docker
 
-- Les paroles viennent de la bibliothèque, de LRCLIB et de NetEase ; Musixmatch et Genius ne sont pas inclus.
+- Les paroles viennent de la bibliothèque, de LRCLIB et de NetEase ; Genius n'est pas inclus.
 - Il n'y a pas de serveur `/files/`.
 - La page n'est disponible que si Lyrion tourne, et partage son mot de passe s'il en a un.
 
@@ -45,14 +45,15 @@ Il n'y a rien à exporter : le dashboard ne fait que lire les données de Lyrion
 | `LRCLIB_TIMEOUT`, `PAUSE_TIMEOUT` | Réglages du même nom |
 | `TZ` | Le fuseau horaire de Lyrion |
 | `LOG_LEVEL` | Les réglages de journaux de Lyrion, `plugin.lyriondashboard` |
-| `MUSIXMATCH_TOKEN`, `CUSTOM_DATA_DIR` | Pas d'équivalent |
+| `CUSTOM_DATA_DIR` | Pas d'équivalent |
+| `MUSIXMATCH_TOKEN` | N'est plus utilisé, Musixmatch n'est plus pris en charge |
 
 3. Faites pointer vos favoris et widgets sur la nouvelle adresse : `http://votre-serveur:1111/stats.json` devient `http://votre-serveur:9000/dashboard/stats.json`.
 4. Arrêtez le conteneur avec `docker compose down`.
 
 L'application Android, à partir de la version 1.0.0, passe d'elle-même au plugin quand le conteneur ne répond plus, si les deux tournaient sur la même machine. Le navigateur retient le lecteur choisi et les paroles masquées pour chaque adresse : ces deux choix repartent donc de zéro.
 
-Musixmatch, Genius et `/files/` n'ont pas d'équivalent dans le plugin, et la [version Docker est dépréciée](../docs/docker.fr.md) : elle reçoit des corrections, mais plus de nouvelles fonctions.
+Genius et `/files/` n'ont pas d'équivalent dans le plugin, et la [version Docker est dépréciée](../docs/docker.fr.md) : elle reçoit des corrections, mais plus de nouvelles fonctions.
 
 ## Statistiques d'une grande bibliothèque
 
