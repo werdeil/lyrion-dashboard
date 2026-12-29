@@ -53,7 +53,9 @@ https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml
 
 La page est ensuite sur `http://votre-serveur:9000/dashboard/`. Détails, différences et migration depuis Docker : voir la page [Plugin](plugin/README.fr.md).
 
-### Avec Docker
+### Avec Docker (déprécié)
+
+Le conteneur continue de fonctionner et reçoit des corrections, mais plus de nouvelles fonctions, et une future version majeure cessera de le publier. Pour une nouvelle installation, préférez le plugin ; [y migrer](plugin/README.fr.md#migrer-depuis-docker) prend quelques minutes, sans rien à exporter.
 
 Récupérez [`docker-compose.yml`](docker-compose.yml), renseignez-y l'URL de votre Lyrion et le chemin de son répertoire de données, puis lancez-le :
 

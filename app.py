@@ -10,6 +10,8 @@ from routes.custom import custom_bp
 
 log = logging.getLogger(__name__)
 
+MIGRATION_GUIDE = "https://github.com/werdeil/lyrion-dashboard/blob/master/plugin/README.md#moving-from-docker"
+
 
 def _log_startup(flask_app):
     """Report the effective configuration once, as the container resolved it."""
@@ -21,6 +23,8 @@ def _log_startup(flask_app):
         flask_app.config["DEV"],
         logging.getLevelName(logging.getLogger().level),
     )
+    log.warning("this version is deprecated: it gets fixes but no new features. Lyrion Dashboard is now a Lyrion plugin, see %s",
+                MIGRATION_GUIDE)
     if not flask_app.config["LYRION_HOST"]:
         log.error("LYRION_HOST is not set: no player, cover or now-playing data will load")
     for label, path in (

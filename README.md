@@ -53,7 +53,9 @@ https://raw.githubusercontent.com/werdeil/lyrion-dashboard/master/repo.xml
 
 The page is then at `http://your-server:9000/dashboard/`. Details, differences and moving from Docker: see the [plugin](plugin/README.md) page.
 
-### With Docker
+### With Docker (deprecated)
+
+The container keeps working and gets fixes, but no new features, and a future major version will stop publishing it. New installs should use the plugin; [moving to it](plugin/README.md#moving-from-docker) takes a few minutes and nothing has to be exported.
 
 Fetch [`docker-compose.yml`](docker-compose.yml), set your Lyrion URL and the path to its data directory in it, then start it:
 

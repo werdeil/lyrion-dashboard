@@ -8,7 +8,7 @@ Everything the app has to say goes to the container's standard output:
 docker logs -f lyrion-dashboard
 ```
 
-At start-up it reports the version, the resolved `LYRION_HOST`, the provider order and whether `library.db` / `persist.db` were actually found — the first thing to check when the page stays empty.
+At start-up it reports the version, the resolved `LYRION_HOST`, the provider order and whether `library.db` / `persist.db` were actually found — the first thing to check when the page stays empty. A `WARNING` also reminds that the Docker version is [deprecated](docker.md).
 
 At `INFO` (the default), a track that ends up without lyrics tells its whole story: the library lookup, then each provider, then the verdict.
 

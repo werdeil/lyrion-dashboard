@@ -52,7 +52,7 @@ Nothing has to be exported: the dashboard only reads Lyrion's data, so the plugi
 
 The Android app, from version 1.0.0, moves to the plugin by itself once the container no longer answers, when both ran on the same machine. The browser remembers the chosen player and the lyrics you hid per address, so those two start afresh.
 
-Keep Docker if you rely on Musixmatch, Genius or `/files/`, or want the dashboard on another machine than Lyrion.
+Musixmatch, Genius and `/files/` have no equivalent in the plugin, and the [Docker version is deprecated](../docs/docker.md): it gets fixes, but no new features.
 
 ## Statistics on a large library
 

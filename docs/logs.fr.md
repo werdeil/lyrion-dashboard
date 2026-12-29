@@ -8,7 +8,7 @@ Tout ce que l'application a à dire part sur la sortie standard du conteneur :
 docker logs -f lyrion-dashboard
 ```
 
-Au démarrage, elle indique la version, le `LYRION_HOST` résolu, l'ordre des fournisseurs de paroles et si `library.db` / `persist.db` ont bien été trouvés — la première chose à vérifier quand la page reste vide.
+Au démarrage, elle indique la version, le `LYRION_HOST` résolu, l'ordre des fournisseurs de paroles et si `library.db` / `persist.db` ont bien été trouvés — la première chose à vérifier quand la page reste vide. Un `WARNING` rappelle aussi que la version Docker est [dépréciée](docker.fr.md).
 
 En `INFO` (le défaut), une piste qui finit sans paroles raconte toute son histoire : la consultation de la bibliothèque, puis chaque fournisseur, puis le verdict.
 

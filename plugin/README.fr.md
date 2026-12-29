@@ -52,7 +52,7 @@ Il n'y a rien à exporter : le dashboard ne fait que lire les données de Lyrion
 
 L'application Android, à partir de la version 1.0.0, passe d'elle-même au plugin quand le conteneur ne répond plus, si les deux tournaient sur la même machine. Le navigateur retient le lecteur choisi et les paroles masquées pour chaque adresse : ces deux choix repartent donc de zéro.
 
-Gardez Docker si vous tenez à Musixmatch, à Genius ou à `/files/`, ou si vous voulez le dashboard sur une autre machine que Lyrion.
+Musixmatch, Genius et `/files/` n'ont pas d'équivalent dans le plugin, et la [version Docker est dépréciée](../docs/docker.fr.md) : elle reçoit des corrections, mais plus de nouvelles fonctions.
 
 ## Statistiques d'une grande bibliothèque
 
