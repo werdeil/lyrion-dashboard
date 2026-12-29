@@ -26,7 +26,7 @@ except ImportError:  # Genius scraping is skipped if bs4 isn't installed.
 LRCLIB_SITE = "https://lrclib.net"
 LRCLIB_BASE = f"{LRCLIB_SITE}/api"
 NETEASE_BASE = "https://music.163.com/api"
-USER_AGENT = "lyrion-custom-data (https://github.com/werdeil)"
+USER_AGENT = "lyrion-dashboard (https://github.com/werdeil)"
 # A browser-like UA avoids being blocked when scraping Genius or talking to NetEase.
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
