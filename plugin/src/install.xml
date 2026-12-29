@@ -3,7 +3,7 @@
 	<id>5b1c8e0a-3f57-4a53-9d0e-7c0c5f0c9b1d</id>
 	<name>PLUGIN_LYRIONDASHBOARD</name>
 	<module>Plugins::LyrionDashboard::Plugin</module>
-	<version>0.6.0</version>
+	<version>1.0.0</version>
 	<description>PLUGIN_LYRIONDASHBOARD_DESC</description>
 	<creator>werdeil</creator>
 	<category>information</category>
