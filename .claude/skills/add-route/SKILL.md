@@ -16,7 +16,6 @@ This app layers strictly: **routes** parse the request and shape the response, *
 ## Where things go
 
 - `routes/nowplaying.py` — the dashboard and its JSON endpoints (`/`, `/now-playing.json`, `/cover/...`, `/stats.json`, `/track-stats.json`, `/lyrics.json`, ...). Registered as `nowplaying_bp`.
-- `routes/custom.py` — the `/files/` static server. Registered as `custom_bp`.
 - Blueprints are created in the route module and registered in `app.py`'s `create_app()`. A brand-new blueprint must be both created **and** `register_blueprint`-ed there; adding a route to an existing blueprint needs no `app.py` change.
 
 ## The pattern
@@ -58,7 +57,7 @@ def cover(coverid):
 
 - JSON endpoints return `jsonify(...)`. Keep the endpoint name suffix `.json`.
 - Cacheable binary responses set `Cache-Control` explicitly, e.g. covers use `headers={"Cache-Control": "public, max-age=86400"}`.
-- Security headers are applied app-wide by `set_security_headers` in `app.py` via `setdefault` (CSP `default-src 'self'`, `nosniff`, `SAMEORIGIN`). You get them for free. Only set a header on the response yourself to **override** the default for one route — as `/files/` does with `Content-Security-Policy: sandbox` for untrusted files.
+- Security headers are applied app-wide by `set_security_headers` in `app.py` via `setdefault` (CSP `default-src 'self'`, `nosniff`, `SAMEORIGIN`). You get them for free. Only set a header on the response yourself to **override** the default for one route.
 
 ## i18n for pages (not JSON)
 
