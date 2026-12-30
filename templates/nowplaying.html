@@ -117,7 +117,12 @@
                covers this panel only, so the stats panel stays readable. #}
             <div class="cover-zoom" id="cover-zoom" aria-label="{{ t.cover_zoom }}" hidden>
                 <figure class="cover-zoom-figure" id="cover-zoom-figure">
-                    <img class="cover-zoom-img" id="cover-zoom-img" alt="{{ t.cover_alt }}">
+                    <div class="cover-zoom-art">
+                        <img class="cover-zoom-img" id="cover-zoom-img" alt="{{ t.cover_alt }}">
+                        <div class="cover-zoom-progress" aria-hidden="true">
+                            <div class="cover-zoom-progress-bar" id="cover-zoom-progress-bar"></div>
+                        </div>
+                    </div>
                     <figcaption class="cover-zoom-meta">
                         <span class="cover-zoom-frost" aria-hidden="true"></span>
                         <p class="cover-zoom-title" id="cover-zoom-title"></p>
@@ -127,9 +132,6 @@
                             <span class="np-disc" id="cover-zoom-disc" hidden>{{ icons.disc_icon(14) }}<span id="cover-zoom-disc-title"></span></span>
                         </p>
                     </figcaption>
-                    <div class="cover-zoom-progress" aria-hidden="true">
-                        <div class="cover-zoom-progress-bar" id="cover-zoom-progress-bar"></div>
-                    </div>
                 </figure>
             </div>
         </div>

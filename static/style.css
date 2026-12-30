@@ -434,7 +434,8 @@ hr {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 300px 1fr;
+    --cover-slot: 300px;
+    grid-template-columns: var(--cover-slot) 1fr;
     gap: 8px 24px;
     align-items: start;
     background: color-mix(in srgb, var(--tint-color) 10%, rgba(48, 48, 48, 0.62));
@@ -447,7 +448,7 @@ hr {
 .np-side {
     grid-column: 1;
     grid-row: 1 / span 2;
-    max-width: 300px;
+    max-width: var(--cover-slot);
     width: 100%;
     min-width: 0;
 }
@@ -1584,13 +1585,19 @@ body.in-app .page-header {
     max-height: 100%;
     aspect-ratio: var(--cover-r, 1);
     margin: 0;
-    /* One rounded box clipping the picture, the caption and the progress bar:
-       the bar's own radius would be scaled down to fit its 4px height. */
     border-radius: var(--cover-zoom-radius);
-    overflow: hidden;
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
     /* The opening animation grows this box out of the card cover's box. */
     transform-origin: top left;
+}
+
+/* One rounded box clipping the picture and the progress bar, whose own radius
+   would be scaled down to its 4px height; the caption stays out of it. */
+.cover-zoom-art {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    overflow: hidden;
 }
 
 .cover-zoom-img {
@@ -1600,13 +1607,17 @@ body.in-app .page-header {
     object-fit: contain;
 }
 
+/* The room a square cover would give the caption, which overhangs a portrait
+   one; its side gaps narrow with the picture. */
 .cover-zoom-meta {
+    --caption-room: max(100%, min(100cqw, 100cqh));
+    --caption-gap: min(1, var(--cover-r, 1));
     position: absolute;
-    inset: auto 0 18px 0;
+    inset: auto calc((100% - var(--caption-room)) / 2) 18px;
     width: fit-content;
-    max-width: calc(100% - 40px);
+    max-width: calc(var(--caption-room) - 40px * var(--caption-gap));
     margin: 0 auto;
-    padding: 20px 46px 22px;
+    padding: 20px max(30px, 46px * var(--caption-gap)) 22px;
     text-align: center;
 }
 
@@ -1809,12 +1820,19 @@ body.in-app .page-header {
    grid, including 861–1080px, where the stats panel squeezes it. */
 @media (max-width: 1080px) {
     .now-playing {
-        grid-template-columns: 200px 1fr;
+        --cover-slot: 200px;
     }
+    /* Size containment: a portrait cover fills the row's height without setting it. */
     .np-side {
         grid-row: 1;
-        max-width: 200px;
-        align-self: center;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        min-height: calc(var(--cover-slot) / max(1, var(--np-cover-r, 1)));
+        container-type: size;
+    }
+    .np-cover {
+        width: min(100cqw, 100cqh * var(--np-cover-r, 1));
     }
     .np-lyrics-block {
         grid-column: 1 / -1;
@@ -1823,10 +1841,7 @@ body.in-app .page-header {
 
 @media (max-height: 600px) and (orientation: landscape) {
     .now-playing {
-        grid-template-columns: 160px 1fr;
-    }
-    .np-side {
-        max-width: 160px;
+        --cover-slot: 160px;
     }
 }
 
@@ -1843,12 +1858,8 @@ body.in-app .page-header {
         --page-pad: 12px;
     }
     .now-playing {
-        grid-template-columns: 120px 1fr;
+        --cover-slot: 120px;
         gap: 16px;
-    }
-    .np-side {
-        grid-row: 1;
-        max-width: 120px;
     }
     .np-lyrics-block {
         grid-column: 1 / -1;
@@ -1862,10 +1873,7 @@ body.in-app .page-header {
    meta's height, under which the row stops shrinking. */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 1080px) {
     .now-playing {
-        grid-template-columns: 100px 1fr;
-    }
-    .np-side {
-        max-width: 100px;
+        --cover-slot: 100px;
     }
 }
 
