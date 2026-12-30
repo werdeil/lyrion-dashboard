@@ -2086,7 +2086,7 @@ document.addEventListener('keydown', function(e) {
 });
 
 function fitCardCover() {
-    el.cover.closest('.np-cover').style.setProperty('--np-cover-r', coverRatio(el.cover));
+    el.cover.closest('.np-side').style.setProperty('--np-cover-r', coverRatio(el.cover));
 }
 
 el.cover.addEventListener('load', function() {
